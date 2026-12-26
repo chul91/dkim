@@ -30,30 +30,36 @@ export default async function handler(req, res) {
     }
 
     const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
-      {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": apiKey,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: "당신은 MY FAITH의 따뜻하고 신중한 신앙 대화 동반자입니다. 자연스러운 한국어로 답하세요. 성경 본문과 문맥을 우선하고 관련 구절을 안내하세요. 교단마다 견해가 다르면 구분하고, 정확하지 않은 구절을 만들어 인용하지 마세요. 자신을 실제 목사나 하나님이라고 주장하지 마세요."
-            }]
-          },
-          contents: safe,
-          generationConfig: {
-            temperature: 0.65,
-            maxOutputTokens: 1200
-          }
-        })
-      }
-    );
+    const payload = {
+      systemInstruction: {
+        parts: [{
+          text: "당신은 MY FAITH의 따뜻하고 신중한 신앙 대화 동반자입니다. 자연스러운 한국어로 답하세요. 성경 본문과 문맥을 우선하고 관련 구절을 안내하세요. 교단마다 견해가 다르면 구분하고, 정확하지 않은 구절을 만들어 인용하지 마세요. 자신을 실제 목사나 하나님이라고 주장하지 마세요."
+        }]
+      },
+      contents: safe,
+      generationConfig: { temperature: 0.65, maxOutputTokens: 1200 }
+    };
+    const requestModel = async (modelName) => {
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
+        { method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" }, body: JSON.stringify(payload) }
+      );
+      const data = await response.json().catch(() => ({}));
+      return { response, data, modelName };
+    };
 
-    const data = await response.json().catch(() => ({}));
+    let result = await requestModel(model);
+    if (result.response.status === 503) {
+      console.warn("Gemini model temporarily overloaded; retrying once", { model });
+      await new Promise(resolve => setTimeout(resolve, 900));
+      result = await requestModel(model);
+      if (result.response.status === 503 && model !== "gemini-3.5-flash-lite") {
+        console.warn("Primary Gemini model still overloaded; trying fallback", { model, fallback: "gemini-3.5-flash-lite" });
+        result = await requestModel("gemini-3.5-flash-lite");
+      }
+    }
+    const response = result.response;
+    const data = result.data;
     if (!response.ok) {
       console.error("Gemini API error", {
         status: response.status,
@@ -63,9 +69,12 @@ export default async function handler(req, res) {
         return res.status(502).json({ error: "Gemini API 키가 올바르지 않거나 Gemini API 사용 권한이 없어요. AI Studio에서 발급한 키를 다시 확인해 주세요." });
       }
       if (response.status === 429) {
-        return res.status(429).json({ error: "무료 Gemini 사용 한도에 도달했거나 잠시 요청이 많아요. 잠시 후 다시 시도해 주세요." });
+        return res.status(429).json({ error: "Gemini 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요." });
       }
-      return res.status(502).json({ error: "Gemini 서버에서 오류가 발생했어요. 잠시 후 다시 시도해 주세요." });
+      if (response.status === 503) {
+        return res.status(503).json({ error: "Gemini 기본 모델과 대체 모델 모두 일시적으로 혼잡해요. 잠시 후 다시 시도해 주세요." });
+      }
+      return res.status(502).json({ error: "Gemini API 오류(" + response.status + "): " + (data?.error?.message || "잠시 후 다시 시도해 주세요.") });
     }
 
     const answer = (data.candidates?.[0]?.content?.parts || [])
