@@ -287,18 +287,19 @@ async function loadChatConversations(){
   await refreshChatConversations();
   if(!read('chatMigrationV1',false)){
    const existingIds=new Set(chatConversations.map(c=>c.id));
+   let migrationOk=true;
    const legacy=read('chatArchives',[]);
    for(const item of legacy){
     if(!Array.isArray(item.messages)||!item.messages.length)continue;
     const id='legacy_'+String(item.id||Date.now()).replace(/[^a-zA-Z0-9_-]/g,'');
-    if(!existingIds.has(id))await saveConversationRecord(id,item.messages);
+    if(!existingIds.has(id)&&!await saveConversationRecord(id,item.messages))migrationOk=false;
    }
    const localHistory=read('chat',[]);
    if(Array.isArray(localHistory)&&localHistory.length&&!existingIds.has('legacy_current')){
-    await saveConversationRecord('legacy_current',localHistory);
-    activeChatId='legacy_current';
+    if(await saveConversationRecord('legacy_current',localHistory))activeChatId='legacy_current';
+    else migrationOk=false;
    }
-   write('chatMigrationV1',true);
+   if(migrationOk)write('chatMigrationV1',true);
    await refreshChatConversations();
   }
   if(!activeChatId)activeChatId=read('activeChatId',null);
