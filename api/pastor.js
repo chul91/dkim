@@ -29,7 +29,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "질문을 입력해 주세요." });
     }
 
-    const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
     const payload = {
       systemInstruction: {
         parts: [{
@@ -40,23 +40,34 @@ export default async function handler(req, res) {
       generationConfig: { temperature: 0.65, maxOutputTokens: 1200 }
     };
     const requestModel = async (modelName) => {
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
-        { method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" }, body: JSON.stringify(payload) }
-      );
-      const data = await response.json().catch(() => ({}));
-      return { response, data, modelName };
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
+          { method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: controller.signal }
+        );
+        const data = await response.json().catch(() => ({}));
+        return { response, data, modelName, timedOut: false };
+      } catch (error) {
+        if (error?.name === "AbortError") return { response: null, data: {}, modelName, timedOut: true };
+        throw error;
+      } finally { clearTimeout(timeout); }
     };
 
     let result = await requestModel(model);
-    if (result.response.status === 503) {
-      console.warn("Gemini model temporarily overloaded; retrying once", { model });
-      await new Promise(resolve => setTimeout(resolve, 900));
-      result = await requestModel(model);
-      if (result.response.status === 503 && model !== "gemini-3.5-flash-lite") {
-        console.warn("Primary Gemini model still overloaded; trying fallback", { model, fallback: "gemini-3.5-flash-lite" });
-        result = await requestModel("gemini-3.5-flash-lite");
-      }
+    const shouldFallback = result.timedOut || [404, 503, 504].includes(result.response?.status);
+    if (shouldFallback && model !== "gemini-2.5-flash-lite") {
+      console.warn("Primary Gemini model unavailable or timed out; trying fallback", {
+        model, status: result.response?.status, timedOut: result.timedOut
+      });
+      result = await requestModel("gemini-2.5-flash-lite");
+    }
+    if (result.timedOut) {
+      return res.status(504).json({
+        error: "AI 응답이 10초 안에 도착하지 않아 연결을 종료했어요. 잠시 후 다시 시도해 주세요.",
+        code: "GEMINI_TIMEOUT"
+      });
     }
     const response = result.response;
     const data = result.data;
@@ -72,7 +83,7 @@ export default async function handler(req, res) {
         return res.status(429).json({ error: "Gemini 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요." });
       }
       if (response.status === 503) {
-        return res.status(503).json({ error: "Gemini 기본 모델과 대체 모델 모두 일시적으로 혼잡해요. 잠시 후 다시 시도해 주세요." });
+        return res.status(503).json({ error: "Gemini 기본 모델과 대체 모델이 현재 혼잡해요. 잠시 후 다시 시도해 주세요.", code: "GEMINI_OVERLOADED" });
       }
       return res.status(502).json({ error: "Gemini API 오류(" + response.status + "): " + (data?.error?.message || "잠시 후 다시 시도해 주세요.") });
     }
