@@ -29,7 +29,9 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "질문을 입력해 주세요." });
     }
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const configuredModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    // Migrate the retired Flash-Lite model ID automatically if it remains in Vercel env vars.
+    const model = configuredModel === "gemini-2.5-flash-lite" ? "gemini-3.5-flash-lite" : configuredModel;
     const payload = {
       systemInstruction: {
         parts: [{
@@ -57,11 +59,11 @@ export default async function handler(req, res) {
 
     let result = await requestModel(model);
     const shouldFallback = result.timedOut || [404, 503, 504].includes(result.response?.status);
-    if (shouldFallback && model !== "gemini-2.5-flash-lite") {
+    if (shouldFallback && model !== "gemini-3.5-flash-lite") {
       console.warn("Primary Gemini model unavailable or timed out; trying fallback", {
         model, status: result.response?.status, timedOut: result.timedOut
       });
-      result = await requestModel("gemini-2.5-flash-lite");
+      result = await requestModel("gemini-3.5-flash-lite");
     }
     if (result.timedOut) {
       return res.status(504).json({
@@ -82,8 +84,8 @@ export default async function handler(req, res) {
       if (response.status === 429) {
         return res.status(429).json({ error: "Gemini 사용 한도에 도달했어요. 잠시 후 다시 시도해 주세요." });
       }
-      if (response.status === 503) {
-        return res.status(503).json({ error: "Gemini 기본 모델과 대체 모델이 현재 혼잡해요. 잠시 후 다시 시도해 주세요.", code: "GEMINI_OVERLOADED" });
+      if (response.status === 503 || response.status === 504) {
+        return res.status(503).json({ error: "Gemini 서버가 현재 혼잡해요. 잠시 후 다시 시도해 주세요.", code: "GEMINI_OVERLOADED" });
       }
       return res.status(502).json({ error: "Gemini API 오류(" + response.status + "): " + (data?.error?.message || "잠시 후 다시 시도해 주세요.") });
     }
