@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="800" viewBox="0 0 360 800" shape-rendering="crispEdges">
+<defs>
+ <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#ffe8a6"/><stop offset="1" stop-color="#b96c2e" stop-opacity="0"/></linearGradient>
+ <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 7H8M3 0V4" stroke="#704324" stroke-width="1" opacity=".45"/></pattern>
+</defs>
+<rect width="360" height="800" fill="#21130f"/>
+<rect x="0" y="0" width="360" height="800" fill="url(#grain)" opacity=".5"/>
+<!-- side bookcases -->
+<g fill="#3b2418" stroke="#8a542c" stroke-width="4">
+ <rect x="0" y="72" width="76" height="600"/><rect x="284" y="72" width="76" height="600"/>
+ <path d="M0 190H76M0 315H76M0 440H76M0 565H76M284 190H360M284 315H360M284 440H360M284 565H360" fill="none" stroke="#a36b3b" stroke-width="7"/>
+</g>
+<g fill="#8b542f">
+ <path d="M8 92h12v72H8zM24 84h14v80H24zM43 98h12v66H43zM60 88h10v76H60zM8 208h14v92H8zM28 220h12v80H28zM46 207h20v93H46zM8 335h12v70H8zM25 328h18v77H25zM49 339h17v66H49zM8 458h16v70H8zM29 451h12v77H29zM47 462h20v66H47zM8 582h12v70H8zM25 575h17v77H25zM47 585h20v67H47z"/>
+ <path d="M292 92h12v72h-12zM308 84h14v80h-14zM327 98h12v66h-12zM344 88h10v76h-10zM292 208h14v92h-14zM312 220h12v80h-12zM330 207h20v93h-20zM292 335h12v70h-12zM309 328h18v77h-18zM333 339h17v66h-17zM292 458h16v70h-16zM313 451h12v77h-12zM331 462h20v66h-20zM292 582h12v70h-12zM309 575h17v77h-17zM331 585h20v67h-20z"/>
+</g>
+<!-- arch and window -->
+<path d="M86 344V186Q180 -8 274 186V344Z" fill="#3c2418" stroke="#9b6136" stroke-width="9"/>
+<path d="M104 337V190Q180 28 256 190V337Z" fill="#e7a64e"/>
+<path d="M104 337V190Q180 28 256 190V337Z" fill="url(#glow)"/>
+<path d="M180 60V337M111 210H249M104 275H256" stroke="#7b4928" stroke-width="8"/>
+<path d="M180 60V337M111 210H249M104 275H256" stroke="#f7d58d" stroke-width="2" opacity=".5"/>
+<!-- banners -->
+<path d="M92 118H130V232L111 250L92 232Z" fill="#24233b" stroke="#a87543" stroke-width="4"/>
+<path d="M230 118H268V232L249 250L230 232Z" fill="#24233b" stroke="#a87543" stroke-width="4"/>
+<path d="M111 151v44m-12-22h24M249 151v44m-12-22h24" stroke="#c48a4b" stroke-width="5"/>
+<!-- lanterns -->
+<g stroke="#d39a51" stroke-width="4" fill="#4a2c1a"><path d="M30 285h18v10H30zM34 295h10v48H34zM27 343h24v13H27z"/><path d="M312 285h18v10h-18zM316 295h10v48h-10zM309 343h24v13h-24z"/></g>
+<g fill="#ffc76a"><rect x="35" y="309" width="8" height="26"/><rect x="317" y="309" width="8" height="26"/></g>
+<!-- desk/books -->
+<rect x="0" y="652" width="360" height="18" fill="#8d542e" stroke="#d09655" stroke-width="4"/>
+<rect x="0" y="670" width="360" height="130" fill="#2a1912"/>
+<path d="M0 700H360M0 746H360" stroke="#754629" stroke-width="8"/>
+<g fill="#704226" stroke="#b77a40" stroke-width="3"><rect x="18" y="686" width="48" height="12"/><rect x="24" y="699" width="58" height="11"/><rect x="282" y="684" width="56" height="13"/><rect x="270" y="699" width="70" height="11"/></g>
+<!-- lectern -->
+<path d="M104 558H256L280 652H80Z" fill="#59331e" stroke="#b77a43" stroke-width="6"/>
+<rect x="150" y="592" width="60" height="60" fill="#3b2115" stroke="#8d572e" stroke-width="4"/>
+<!-- open bible -->
+<path d="M92 548Q134 518 177 545Q222 518 268 548L256 608Q216 586 180 610Q143 586 104 608Z" fill="#e7c990" stroke="#754326" stroke-width="8"/>
+<path d="M180 545V608M105 557Q143 540 174 556M186 556Q222 540 255 557M111 572Q145 557 171 573M189 573Q221 557 249 572M115 586Q145 574 172 589M188 589Q218 574 245 586" stroke="#9b7044" stroke-width="3" fill="none"/>
+<path d="M180 605v31l-9-8-8 8v-31" fill="#a7432d"/>
+<!-- plants -->
+<g fill="#53663d" stroke="#829052" stroke-width="3"><path d="M10 645q-14-30 10-34q-2 18-10 34m9-7q-3-34 22-35q-4 22-22 35m-3 7q15-27 31-12q-14 17-31 12M340 645q-15-30 9-34q-2 18-9 34m9-7q-3-34 22-35q-4 22-22 35m-3 7q15-27 31-12q-14 17-31 12"/></g>
+<!-- candle and quill -->
+<rect x="53" y="584" width="12" height="45" fill="#e7d4a8" stroke="#98653a" stroke-width="3"/><path d="M59 575q-10 12 0 17q10-5 0-17" fill="#ffbf56"/>
+<path d="M302 626q-2-45 28-75q-5 38-28 75" fill="#d8c49a" stroke="#765136" stroke-width="3"/>
+<rect x="296" y="627" width="24" height="22" fill="#21130f" stroke="#9b693e" stroke-width="4"/>
+</svg>
