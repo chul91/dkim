@@ -119,6 +119,18 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 .faith-answer-heading{margin:10px 0 3px;color:#f0ca8c;font-weight:800;font-size:14px;line-height:1.5}
 .faith-answer-heading:first-child{margin-top:0}
 
+
+/* CHAT USABILITY: fixed composer, scrollable history, fresh conversations */
+#chat.active{display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}
+.chat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px}
+.chat-toolbar .action{width:auto;padding:9px 12px;white-space:nowrap}
+.messages{display:flex;flex-direction:column;gap:10px;flex:1;min-height:180px;max-height:54dvh;overflow-y:auto;overscroll-behavior:contain;padding:10px 5px;margin:4px 0 10px;scroll-behavior:smooth}
+.chat-composer{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:flex-end;gap:8px;padding:10px;background:#21150ff2;border:1px solid var(--line);box-shadow:0 -8px 20px #10090688;backdrop-filter:blur(8px)}
+.chat-composer .field{flex:1;min-width:0;resize:vertical;margin:0}
+.chat-composer .action{flex:0 0 76px;min-height:48px}
+#newChat:disabled{opacity:.5}
+@media(min-width:900px){#chat.active{min-height:calc(100vh - 190px)}.messages{max-height:58vh}.chat-composer{bottom:0}}
+
 </style></head>
 <body><div id="loginGate" class="login-gate"><div class="login-card"><div class="login-book">✦</div><h1>MY FAITH</h1><p>나만의 신앙생활 서재에 오신 것을 환영합니다.<br>등록된 아이디를 입력해 주세요.</p><input id="loginId" class="field" maxlength="24" autocomplete="username" placeholder="아이디 입력" style="text-align:center"><button class="action" onclick="loginById()">입장하기</button><div id="loginError" class="login-error"></div><p style="font-size:10px;margin-top:12px">등록된 사용자만 이용할 수 있습니다.</p></div></div><main class="shell" id="appShell" style="display:none">
 <header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">LOG OUT ↗</button></header>
@@ -137,7 +149,7 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 <section id="bible" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>성경 읽기</h2><p class="sub">읽고 싶은 성경의 책과 장을 선택해 보세요.</p><div class="card"><div class="book-controls"><select id="bookSelect" class="field" onchange="loadChapter(1)"><option>성경 목록 불러오는 중...</option></select><select id="chapterSelect" class="field" onchange="loadChapter(Number(this.value))"><option value="1">1장</option></select></div><div class="row" style="margin-top:9px"><button class="action secondary" onclick="moveChapter(-1)">← 이전 장</button><button class="action secondary" onclick="moveChapter(1)">다음 장 →</button></div><p class="hint" id="bibleStatus" style="margin-bottom:0">성경 본문을 준비하고 있어요.</p></div><div id="verses" class="verse-list"></div><div id="selectedVerse" class="card hint" style="display:none"></div><p class="hint">본문: Korean Daily Version (KDV) — DailyGod. 번역본과 출처를 함께 표시합니다.</p></section>
 <section id="goals" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>새해 버킷리스트</h2><p class="sub"><span class="year-tag" id="goalYear"></span> 올해 이루고 싶은 일을 하나씩 적어봐요.</p><div class="card"><div class="row"><input id="goalInput" class="field" placeholder="예: 성경 일독하기"><button class="action" style="flex:0 0 72px" onclick="addGoal()">추가</button></div><div class="progress"><i id="goalProgress"></i></div><div id="goalProgressText" class="hint">목표를 기록해 보세요.</div></div><div id="goalsList"></div></section>
 <section id="journal" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>감사일기</h2><p class="sub">하루에 감사한 세 가지를 기록해요. 작은 순간도 소중한 추억이 됩니다.</p><div class="card"><label class="hint" for="journalDate">기록 날짜</label><input id="journalDate" class="field" type="date" style="margin:6px 0 12px"><div id="gratitudeFields"></div><label class="hint" for="journalPhoto">오늘을 기억할 사진 한 장</label><input id="journalPhoto" type="file" accept="image/*" class="field" style="margin-top:6px;padding:9px"><img id="photoPreview" class="photo-preview" style="display:none"><p class="hint">사진은 자동으로 크기를 줄여 비공개 서버에 저장합니다.</p><button class="action" style="width:100%;margin-top:8px" onclick="saveJournal()">오늘의 감사 저장하기</button><div id="journalStatus" class="hint" style="margin-top:9px"></div></div><div class="section-title">MY JOURNAL ARCHIVE</div><div class="row"><select id="archiveMonth" class="field" onchange="renderArchive()"></select><button class="action secondary" onclick="loadJournalList()">기록 새로고침</button></div><div id="journalArchive"></div><p class="hint">월간·연간 감사 요약은 기록이 쌓이면 추가할 수 있도록 날짜별로 정리해 보관합니다.</p></section>
-<section id="chat" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>AI 신앙 도우미</h2><p class="sub">기독교 신앙과 성경 말씀을 바탕으로, 어린양의 믿음의 여정을 함께해요.</p><div class="card hint">AI가 실제 목회자를 대신하지는 않아요. 성경 해석은 교단과 전통에 따라 다를 수 있습니다.</div><div id="messages" class="messages"><div class="msg ai"><span class="who">✦ MY FAITH</span>평안해요. 오늘 마음에 담아둔 질문이 있나요?</div></div><div class="row"><textarea id="question" class="field" rows="2" placeholder="어린양, 마음속 질문을 나눠주세요..."></textarea><button id="ask" class="action" style="flex:0 0 76px" onclick="askPastor()">보내기</button></div></section>
+<section id="chat" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>AI 신앙 도우미</h2><p class="sub">기독교 신앙과 성경 말씀을 바탕으로, 어린양의 믿음의 여정을 함께해요.</p><div class="card hint">AI가 실제 목회자를 대신하지는 않아요. 성경 해석은 교단과 전통에 따라 다를 수 있습니다.</div><div class="chat-toolbar"><span class="hint" id="chatCount">믿음의 대화를 이어가요</span><button class="action secondary" id="newChat" type="button" onclick="startNewChat()">＋ 새 대화</button></div><div id="messages" class="messages"><div class="msg ai"><span class="who">✦ MY FAITH</span>평안해요. 오늘 마음에 담아둔 질문이 있나요?</div></div><div class="chat-composer"><textarea id="question" class="field" rows="2" placeholder="어린양, 마음속 질문을 나눠주세요..."></textarea><button id="ask" class="action" onclick="askPastor()">보내기</button></div></section>
 <section id="quiz" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>성경 퀴즈</h2><p class="sub">말씀을 가볍게 복습해 봐요.</p><div class="card"><div class="hint" id="qcount"></div><h3 id="qtext" style="font-size:17px;line-height:1.6"></h3><div id="choices"></div><div id="feedback"></div><button id="next" class="action" style="width:100%;margin-top:12px;display:none" onclick="nextQuestion()">다음 문제</button></div></section>
 </main>
 <nav class="bottom"><button class="nav active" data-page="home" onclick="go('home')"><span class="nav-pixel">◆</span>홈</button><button class="nav" data-page="bible" onclick="go('bible')"><span class="nav-pixel">▤</span>성경</button><button class="nav" data-page="goals" onclick="go('goals')"><span class="nav-pixel">▣</span>목표</button><button class="nav" data-page="journal" onclick="go('journal')"><span class="nav-pixel">✦</span>감사</button><button class="nav" data-page="chat" onclick="go('chat')"><span class="nav-pixel">▤</span>AI</button></nav><div id="toast" class="toast"></div>
@@ -229,6 +241,21 @@ function renderChat(){
  const error=chatError?'<div class="chat-error"><strong>답변을 가져오지 못했어요.</strong><span>'+esc(chatError)+'</span><button type="button" onclick="askPastor(true)">↻ 다시 시도</button></div>':'';
  messages.innerHTML=rows+loading+error;
  messages.scrollTop=messages.scrollHeight;
+ $('chatCount').textContent=history.length?('대화 '+Math.ceil(history.length/2)+'개 메시지'):'새 대화를 시작해 보세요';
+ $('newChat').disabled=chatBusy;
+}
+function startNewChat(){
+ if(chatBusy)return;
+ if(history.length){
+  const archives=read('chatArchives',[]);
+  archives.unshift({id:Date.now(),savedAt:new Date().toISOString(),messages:history});
+  write('chatArchives',archives.slice(0,30));
+ }
+ history=[];chatError='';lastFailedQuestion='';
+ write('chat',history);$('question').value='';
+ renderChat();
+ $('messages').scrollTop=0;
+ $('question').focus();
 }
 async function askPastor(retry=false){
  if(chatBusy)return;
@@ -238,12 +265,30 @@ async function askPastor(retry=false){
  chatError='';chatBusy=true;
  const btn=$('ask');btn.disabled=true;btn.textContent='답변 중';
  renderChat();write('chat',history);
+ const requestBody=JSON.stringify({messages:history.slice(-12)});
  try{
-  const d=await api('/api/pastor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});
+  let d, lastError;
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    d=await api('/api/pastor',{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});
+    break;
+   }catch(e){
+    lastError=e;
+    const transient=/혼잡|시간|연결|요청을 처리|일시적|429|502|503|504|fetch/i.test(e.message||'');
+    if(attempt===0&&transient){
+     chatError='연결이 잠시 불안정해요. 자동으로 한 번 더 시도하고 있어요...';
+     renderChat();
+     await new Promise(resolve=>setTimeout(resolve,900));
+     continue;
+    }
+    throw e;
+   }
+  }
+  if(!d)throw lastError||Error('답변을 가져오지 못했어요.');
   history.push({role:'assistant',content:d.answer});lastFailedQuestion='';chatError='';write('chat',history);
  }catch(e){
-  if(history.length&&history[history.length-1].role==='user')history.pop();
-  lastFailedQuestion=q;$('question').value=q;chatError=e.message||'서버와 연결하지 못했어요.';write('chat',history);
+  lastFailedQuestion=q;chatError=e.message||'서버와 연결하지 못했어요.';
+  write('chat',history);
  }finally{
   chatBusy=false;btn.disabled=false;btn.textContent='보내기';renderChat();
  }
