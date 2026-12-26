@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "POST 요청만 지원합니다." });
   }
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.MY_PASTOR_ACCESS_CODE) {\n    return res.status(503).json({ error: "서버에 MY_PASTOR_ACCESS_CODE가 설정되지 않았습니다." });\n  }\n  if (req.headers["x-access-code"] !== process.env.MY_PASTOR_ACCESS_CODE) {\n    return res.status(401).json({ error: "접근 코드가 올바르지 않습니다." });\n  }\n  if (!process.env.OPENAI_API_KEY) {
     return res.status(503).json({ error: "서버에 OPENAI_API_KEY가 설정되지 않았습니다." });
   }
   try {
