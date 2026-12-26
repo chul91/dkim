@@ -66,6 +66,44 @@ textarea.field{min-height:106px;resize:vertical;font-size:16px}
 @media(max-width:380px){.shell{padding-inline:9px}.tiles{gap:8px}.tile{padding:10px 8px;min-height:136px}.tile b{font-size:15px}.tile span:last-child{font-size:13px}.brand{font-size:9px}.stamp{min-width:84px;font-size:12px}.hero h1{font-size:16px}}
 @media(min-width:521px){body{background-size:360px 800px}.shell{min-height:100dvh}}
 
+
+/* MY FAITH — immersive pixel library refresh */
+body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,#160d0a88),url('/assets/library-pixel.svg');background-position:center top;background-size:cover;background-repeat:no-repeat;background-attachment:fixed}
+.shell{background:linear-gradient(180deg,#1c110d9c,#1b100fc9)}
+.verse{transition:opacity .2s ease,transform .2s ease}
+@media(min-width:900px){
+ body{padding-top:126px;background-size:cover;background-position:center center}
+ .shell{width:min(1440px,100%);max-width:none;min-height:calc(100vh - 126px);padding:0 42px 72px;background:linear-gradient(180deg,#1a100d66,#1a100d99);border:0;box-shadow:none}
+ .top{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(1440px,100%);padding:17px 42px 14px;background:#1a100df2;border-bottom:4px double #b18451;z-index:20}
+ .brand{font-size:13px}
+ .brand small{font-size:17px}
+ .stamp{font-size:14px;padding:10px 18px}
+ .bottom{position:fixed;top:69px;bottom:auto;left:50%;transform:translateX(-50%);width:min(1440px,100%);display:flex;justify-content:center;gap:0;padding:0 28px;background:#21140ff5;border-top:0;border-bottom:2px solid #8c613b;box-shadow:0 5px 18px #0008;z-index:19}
+ .nav{flex:1;max-width:230px;min-height:54px;padding:8px 14px;font-size:16px;border-inline:1px solid #5c3c27}
+ .nav span{display:inline-block;margin:0 9px 0 0;font-size:14px;vertical-align:middle}
+ .page{padding-top:24px}
+ .hero{padding:30px 8px 0}
+ .eyebrow{font-size:10px}
+ .hero h1{font-size:clamp(30px,3vw,48px);line-height:1.5;margin:18px 0 8px}
+ .hero p{font-size:19px;line-height:1.8}
+ .book-stage{height:250px;margin:0 auto 2px;max-width:760px;background:radial-gradient(ellipse,#d59a4e38,transparent 68%)}
+ .book-button{width:310px;height:210px}
+ .book-hint{font-size:17px;margin-top:-5px}
+ .verse{max-width:980px;margin:24px auto 30px;padding:18px 28px;font-size:20px}
+ .verse small{font-size:15px}
+ .section-title{max-width:1180px;margin:30px auto 16px;font-size:10px}
+ .tiles{max-width:1180px;margin:0 auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ .tile{min-height:174px;padding:18px 16px}
+ .tile .ico{width:58px;height:58px}
+ .tile b{font-size:20px}
+ .tile span:last-child{font-size:15px}
+ .tiny{font-size:11px}
+}
+@media(max-width:899px){
+ body{background-size:auto 100vh;background-position:center top;background-attachment:scroll}
+ .shell{background:linear-gradient(180deg,#1b100f9c,#1b100fd1)}
+}
+
 </style></head>
 <body><div id="loginGate" class="login-gate"><div class="login-card"><div class="login-book">✦</div><h1>MY FAITH</h1><p>나만의 신앙생활 서재에 오신 것을 환영합니다.<br>등록된 아이디를 입력해 주세요.</p><input id="loginId" class="field" maxlength="24" autocomplete="username" placeholder="아이디 입력" style="text-align:center"><button class="action" onclick="loginById()">입장하기</button><div id="loginError" class="login-error"></div><p style="font-size:10px;margin-top:12px">등록된 사용자만 이용할 수 있습니다.</p></div></div><main class="shell" id="appShell" style="display:none">
 <header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">LOG OUT ↗</button></header>
@@ -90,7 +128,50 @@ textarea.field{min-height:106px;resize:vertical;font-size:16px}
 <nav class="bottom"><button class="nav active" data-page="home" onclick="go('home')"><span class="nav-pixel">◆</span>홈</button><button class="nav" data-page="bible" onclick="go('bible')"><span class="nav-pixel">▤</span>성경</button><button class="nav" data-page="goals" onclick="go('goals')"><span class="nav-pixel">▣</span>목표</button><button class="nav" data-page="journal" onclick="go('journal')"><span class="nav-pixel">✦</span>감사</button><button class="nav" data-page="chat" onclick="go('chat')"><span class="nav-pixel">▤</span>AI</button></nav><div id="toast" class="toast"></div>
 <script>
 let currentUser=sessionStorage.getItem('mf_user')||'',sessionToken=sessionStorage.getItem('mf_token')||'';const $=id=>document.getElementById(id),read=(k,d)=>{try{return JSON.parse(localStorage.getItem('mf_'+(currentUser||'guest')+'_'+k))??d}catch{return d}},write=(k,v)=>localStorage.setItem('mf_'+(currentUser||'guest')+'_'+k,JSON.stringify(v));
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='goals')renderGoals();if(id==='journal'){setJournalDate();loadJournalList()}if(id==='bible'&&!books.length)loadBooks();window.scrollTo(0,0)}
+
+const dailyVerses=[
+ {text:'여호와는 나의 목자시니 내게 부족함이 없으리로다.',ref:'시편 23:1'},
+ {text:'여호와는 나의 빛이요 나의 구원이시니 내가 누구를 두려워하리요.',ref:'시편 27:1'},
+ {text:'여호와는 마음이 상한 자에게 가까이 하시고.',ref:'시편 34:18'},
+ {text:'하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라.',ref:'시편 46:1'},
+ {text:'네 짐을 여호와께 맡기라 그가 너를 붙드시고.',ref:'시편 55:22'},
+ {text:'주의 말씀은 내 발에 등이요 내 길에 빛이니이다.',ref:'시편 119:105'},
+ {text:'너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라.',ref:'잠언 3:5'},
+ {text:'오직 여호와를 앙망하는 자는 새 힘을 얻으리니.',ref:'이사야 40:31'},
+ {text:'두려워하지 말라 내가 너와 함께 함이라.',ref:'이사야 41:10'},
+ {text:'네가 물 가운데로 지날 때에 내가 너와 함께 할 것이라.',ref:'이사야 43:2'},
+ {text:'그러므로 내일 일을 위하여 염려하지 말라.',ref:'마태복음 6:34'},
+ {text:'수고하고 무거운 짐 진 자들아 다 내게로 오라.',ref:'마태복음 11:28'},
+ {text:'볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라.',ref:'마태복음 28:20'},
+ {text:'평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라.',ref:'요한복음 14:27'},
+ {text:'나는 포도나무요 너희는 가지라.',ref:'요한복음 15:5'},
+ {text:'하나님을 사랑하는 자 곧 그의 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라.',ref:'로마서 8:28'},
+ {text:'우리를 우리 주 그리스도 예수 안에 있는 하나님의 사랑에서 끊을 수 없으리라.',ref:'로마서 8:39'},
+ {text:'소망 중에 즐거워하며 환난 중에 참으며 기도에 항상 힘쓰며.',ref:'로마서 12:12'},
+ {text:'아무것도 염려하지 말고 다만 기도와 간구로 너희 구할 것을 하나님께 아뢰라.',ref:'빌립보서 4:6'},
+ {text:'내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라.',ref:'빌립보서 4:13'},
+ {text:'너희 염려를 다 주께 맡기라 이는 그가 너희를 돌보심이라.',ref:'베드로전서 5:7'},
+ {text:'사랑 안에 두려움이 없고 온전한 사랑이 두려움을 내쫓나니.',ref:'요한일서 4:18'},
+ {text:'강하고 담대하라 두려워하지 말며 놀라지 말라.',ref:'여호수아 1:9'},
+ {text:'여호와의 인자와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다.',ref:'예레미야애가 3:22'},
+ {text:'믿음은 바라는 것들의 실상이요 보이지 않는 것들의 증거니.',ref:'히브리서 11:1'},
+ {text:'또 여호와를 기뻐하라 그가 네 마음의 소원을 네게 이루어 주시리로다.',ref:'시편 37:4'},
+ {text:'나의 도움이 천지를 지으신 여호와에게서로다.',ref:'시편 121:2'},
+ {text:'내가 여호와를 항상 내 앞에 모심이여.',ref:'시편 16:8'},
+ {text:'우리는 그가 만드신 바라 그리스도 예수 안에서 선한 일을 위하여 지으심을 받은 자니.',ref:'에베소서 2:10'},
+ {text:'오직 정의를 행하며 인자를 사랑하며 겸손하게 네 하나님과 함께 행하는 것이 아니냐.',ref:'미가 6:8'}
+];
+let lastDailyVerse=-1;
+function rotateDailyVerse(){
+ if(!$('dailyVerse'))return;
+ let next=Math.floor(Math.random()*dailyVerses.length);
+ if(dailyVerses.length>1)while(next===lastDailyVerse)next=Math.floor(Math.random()*dailyVerses.length);
+ lastDailyVerse=next;
+ const v=dailyVerses[next];
+ $('dailyVerse').innerHTML='“'+v.text+'”<small>'+v.ref+'</small>';
+}
+
+function go(id){if(id==='home')rotateDailyVerse();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='goals')renderGoals();if(id==='journal'){setJournalDate();loadJournalList()}if(id==='bible'&&!books.length)loadBooks();window.scrollTo(0,0)}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
 async function api(url,opts={}){if(!sessionToken)throw Error('먼저 로그인해 주세요.');const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+sessionToken}});if(r.status===401){logout();throw Error('로그인이 만료됐어요. 다시 로그인해 주세요.')}const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'요청을 처리하지 못했어요.');return data}
 async function loginById(){const userId=$('loginId').value.trim().toLowerCase();$('loginError').textContent='로그인 확인 중...';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'로그인할 수 없습니다.');currentUser=d.userId;sessionToken=d.token;sessionStorage.setItem('mf_user',currentUser);sessionStorage.setItem('mf_token',sessionToken);$('loginGate').style.display='none';$('appShell').style.display='block';goals=read('goals',[]);history=read('chat',[]);renderGoals();renderChat();go('home')}catch(e){$('loginError').textContent=e.message}}
