@@ -43,7 +43,18 @@ export default async function handler(req, res) {
       }
       const messages = c.messages.filter(m =>
         m && ["user", "assistant"].includes(m.role) && typeof m.content === "string" && m.content.length <= 12000
-      );
+      ).map(m => ({
+        role: m.role,
+        content: m.content,
+        ...(m.role === "assistant" && m.illustration && typeof m.illustration === "object" ? {
+          illustration: {
+            type: ["scroll", "light", "path", "three", "storm", "covenant", "cross", "generic"].includes(m.illustration.type) ? m.illustration.type : "generic",
+            title: String(m.illustration.title || "").slice(0, 70),
+            caption: String(m.illustration.caption || "").slice(0, 150),
+            labels: Array.isArray(m.illustration.labels) ? m.illustration.labels.slice(0, 3).map(x => String(x).slice(0, 18)) : []
+          }
+        } : {})
+      }));
       if (messages.length !== c.messages.length) {
         return res.status(400).json({ error: "메시지 형식이나 길이를 확인해 주세요." });
       }
