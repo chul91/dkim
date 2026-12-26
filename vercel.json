@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/pastor.js": {
+      "maxDuration": 30
+    }
+  }
+}
