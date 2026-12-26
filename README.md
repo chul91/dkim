@@ -11,11 +11,11 @@
 ## 배포 (Vercel)
 1. GitHub의 `chul91/dkim` 저장소를 Vercel에 Import 합니다.
 2. Framework Preset은 Other로 선택합니다.
-3. Environment Variables에 `OPENAI_API_KEY`를 추가합니다.
+3. Environment Variables에 `OPENAI_API_KEY`와 `MY_PASTOR_ACCESS_CODE`를 추가합니다. 두 값 모두 필수입니다. 접근 코드는 다른 사람과 공유하지 마세요.
 4. 선택적으로 `OPENAI_MODEL`을 지정할 수 있습니다. 기본값은 `gpt-6-luna`입니다.
 5. Deploy를 누릅니다.
 
-API 키는 절대 브라우저 코드나 GitHub 저장소에 넣지 마세요.
+API 키와 접근 코드는 절대 브라우저 코드나 GitHub 저장소에 넣지 마세요. 공개 URL에 로그인 없이 게시하면 누구나 사이트를 볼 수 있으므로, AI API 호출은 개인 접근 코드로 보호합니다.
 
 ## 로컬 테스트
 정적 파일과 Vercel 함수가 있으므로 Vercel CLI를 사용합니다.
