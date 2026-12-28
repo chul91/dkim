@@ -49,9 +49,16 @@ export default async function handler(req, res) {
         ...(m.role === "assistant" && m.illustration && typeof m.illustration === "object" ? {
           illustration: {
             type: ["scroll", "light", "path", "three", "storm", "covenant", "cross", "generic"].includes(m.illustration.type) ? m.illustration.type : "generic",
+            layout: m.illustration.layout === "concept_grid" ? "concept_grid" : "scene",
             title: String(m.illustration.title || "").slice(0, 70),
             caption: String(m.illustration.caption || "").slice(0, 150),
-            labels: Array.isArray(m.illustration.labels) ? m.illustration.labels.slice(0, 3).map(x => String(x).slice(0, 18)) : []
+            scene: String(m.illustration.scene || "").slice(0, 1200),
+            labels: Array.isArray(m.illustration.labels) ? m.illustration.labels.slice(0, 8).map(x => String(x).slice(0, 24)) : [],
+            items: Array.isArray(m.illustration.items) ? m.illustration.items.slice(0, 8).map(item => ({
+              label: String(item?.label || "").slice(0, 24),
+              symbol: String(item?.symbol || "other").slice(0, 24),
+              description: String(item?.description || "").slice(0, 300)
+            })) : []
           }
         } : {})
       }));
