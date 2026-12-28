@@ -93,7 +93,7 @@ export default async function handler(req, res) {
   try {
     const prompt = buildPrompt(req.body?.illustration || {});
     const response = await fetch(
-      "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/" + encodeURIComponent(MODEL),
+      "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/" + MODEL,
       {
         method: "POST",
         headers: { Authorization: "Bearer " + apiToken, "Content-Type": "application/json" },
