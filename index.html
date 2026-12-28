@@ -354,26 +354,58 @@ function renderFaithIllustration(data){
   return '<div class="faith-illustration concept-illustration"><div class="faith-illustration-title">✦ '+title+'</div><svg viewBox="0 0 640 '+height+'" role="img" aria-label="'+title+'"><defs><pattern id="faithStone" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#261912"/><rect width="8" height="3" fill="#3c291d"/><rect x="8" y="9" width="7" height="3" fill="#332219"/></pattern></defs><rect width="640" height="'+height+'" fill="url(#faithStone)"/><rect x="8" y="8" width="624" height="'+(height-16)+'" fill="none" stroke="#9b7044" stroke-width="4"/><path d="M20 57H620" stroke="#80603d" stroke-width="2"/>'+cards+'</svg><div class="faith-illustration-caption">'+caption+'</div></div>';
  }
  const kind=['scroll','light','path','three','storm','covenant','cross','generic'].includes(data.type)?data.type:'generic';
- const palettes={scroll:['#e8c98e','#81552f','#382417'],light:['#f3d58d','#d5a84e','#3a271a'],path:['#d7b77d','#718b60','#39271b'],three:['#f0d291','#b88a4f','#372519'],storm:['#91a9b1','#e2c27f','#2b2930'],covenant:['#e7c58b','#9b7445','#352317'],cross:['#e6c78f','#a77848','#302017'],generic:['#e4c58c','#a77b4c','#342319']}[kind];
- const scene=String(data.scene||'');
- const night=/밤|새벽|어둠|비|폭풍|night|dark|rain|storm/.test(scene);
- const sky=night?'#202b3b':'#8e9a88',ground=night?'#33413b':'#697b56';
- let art='<rect x="0" y="0" width="640" height="400" fill="'+sky+'"/><circle cx="520" cy="78" r="34" fill="'+(night?'#e7d9b0':'#e8c77f')+'"/><path d="M0 220L120 125 215 210 340 105 470 215 560 145 640 215V400H0Z" fill="#4b5146"/><path d="M0 258L140 185 245 260 390 170 520 250 640 190V400H0Z" fill="#68765d"/><path d="M0 305Q150 270 300 312T640 294V400H0Z" fill="'+ground+'"/>';
- for(let i=0;i<24;i++){const x=(i*83+31)%620,y=245+(i*37)%135;art+='<rect x="'+x+'" y="'+y+'" width="7" height="5" fill="'+(i%2?'#a28b62':'#34473a')+'"/>'}
- if(/창문|창가|방 안|실내|집|기도|기다리|prayer|window|room/.test(scene)){
-  art+='<g transform="translate(38 68)"><rect width="112" height="145" fill="#63452f" stroke="#2b1b12" stroke-width="8"/><rect x="12" y="12" width="88" height="121" fill="#27384a"/><path d="M56 12v121M12 73h88" stroke="#bd9561" stroke-width="8"/><path d="M20 30l-8 18m39-30-10 22m47-9-10 20" stroke="#a8c5c8" stroke-width="3"/></g>';
+ const scene=String(data.scene||'')+' '+String(data.caption||'');
+ const night=/밤|새벽|어둠|비|폭풍|슬픔|외로|night|dark|rain|storm/.test(scene);
+ const indoor=/방|집|실내|창문|창가|책상|침대|room|inside|window/.test(scene);
+ const water=/바다|강|물|홍해|폭풍|비|배|방주|sea|river|water|boat|ark/.test(scene);
+ const path=/길|여정|걷|여행|광야|산길|road|path|walk|journey|wilderness/.test(scene);
+ const cross=/십자가|골고다|갈보리|예수|구원|복음|부활|cross|jesus|resurrection/.test(scene)||kind==='cross';
+ const book=/성경|말씀|책|두루마리|어원|유래|단어|사전|글자|언어|scroll|book|word|origin/.test(scene)||kind==='scroll';
+ const prayer=/기도|무릎|간구|예배|손을 모|prayer|kneel|worship/.test(scene)||kind==='light';
+ const storm=/폭풍|분노|두려|불안|시험|고난|비바람|storm|fear|anxiety/.test(scene)||kind==='storm';
+ const sky=night?'#25334d':indoor?'#e9d8b9':'#75b9e8';
+ const ground=indoor?'#b88e61':water?'#477f9a':'#70b957';
+ let art='<svg class="gart" viewBox="0 0 640 400" role="img" aria-label="'+title+'" xmlns="http://www.w3.org/2000/svg">';
+ art+='<rect width="640" height="400" fill="'+sky+'"/>';
+ if(indoor){
+  art+='<rect x="0" y="0" width="640" height="285" fill="#e9d7b8"/><path d="M0 0H640V28H0Z" fill="#d1b38a"/><path d="M0 285H640V400H0Z" fill="#a97b50"/><path d="M0 286H640" stroke="#704a31" stroke-width="7"/>';
+  art+='<rect x="55" y="48" width="145" height="150" rx="3" fill="#8a5b3b" stroke="#65432d" stroke-width="9"/><rect x="67" y="60" width="121" height="126" fill="'+(night?'#334a68':'#8bc7e7')+'"/><path d="M127 60V186M67 123H188" stroke="#f0d8ac" stroke-width="8"/>';
+  art+='<rect x="390" y="235" width="180" height="18" fill="#765036"/><path d="M408 253v85m145-85v85" stroke="#765036" stroke-width="10"/>';
+ }else{
+  if(!night)art+='<circle cx="102" cy="74" r="39" fill="#ffe34f"/><g stroke="#ffe34f" stroke-width="6" stroke-linecap="round"><path d="M102 17V4M102 144v-15M45 74H22M182 74h-23M62 34 48 20M143 34l14-14"/></g>';
+  else {art+='<circle cx="104" cy="70" r="30" fill="#f2e8c5"/><circle cx="117" cy="59" r="28" fill="'+sky+'"/>';for(let i=0;i<18;i++){const x=(i*71+24)%620,y=(i*43+17)%180;art+='<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="#fff5cf"/>'}}
+  if(water){
+   art+='<path d="M0 205Q70 185 140 205T280 205T420 205T640 205V400H0Z" fill="#4e8fa8"/><path d="M0 235q70-18 140 0t140 0 140 0 220 0M0 285q70-18 140 0t140 0 140 0 220 0" fill="none" stroke="#b9e0dc" stroke-width="7"/>';
+   if(storm)art+='<path d="M0 150Q80 100 155 146T310 140T470 145T640 130V190H0Z" fill="#53647a"/><path d="M80 158l-20 42m125-42-20 42m245-42-20 42m130-42-20 42" stroke="#d9e7e8" stroke-width="6"/>';
+  }else{
+   art+='<path d="M0 235L95 145 180 222 300 125 405 220 515 150 640 230V400H0Z" fill="#8b9c78"/><path d="M0 270L125 208 225 267 370 192 500 263 640 215V400H0Z" fill="#6d9562"/><path d="M0 295Q150 265 300 300T640 288V400H0Z" fill="'+ground+'"/>';
+   if(path)art+='<path d="M300 400Q330 345 310 310T350 270" fill="none" stroke="#d9bd8b" stroke-width="34"/><path d="M300 400Q330 345 310 310T350 270" fill="none" stroke="#f0dcb5" stroke-width="4"/>';
+   art+='<g><path d="M42 260V176" stroke="#654a31" stroke-width="13"/><circle cx="42" cy="155" r="37" fill="#3d8750"/><circle cx="18" cy="171" r="25" fill="#4f9b55"/><circle cx="66" cy="174" r="27" fill="#5ba45c"/><path d="M560 278V185" stroke="#654a31" stroke-width="13"/><circle cx="560" cy="160" r="42" fill="#3e8750"/><circle cx="530" cy="180" r="27" fill="#58a15a"/><circle cx="591" cy="184" r="29" fill="#4c9854"/></g>';
+  }
  }
- if(/사람|인물|아이|여인|남자|여자|기도|기다리|홀로|외로|두려|불안|지친|걷는|돌아오|human|person|prayer|waiting/.test(scene)){
-  art+='<g transform="translate(315 100)"><ellipse cx="0" cy="244" rx="68" ry="14" fill="#18221e" opacity=".7"/><path d="M-35 100L-62 140-75 210-52 220-26 163-32 245H35L27 163 54 220 77 207 58 138 31 100Z" fill="#68452f" stroke="#302017" stroke-width="7"/><path d="M-27 106L0 124 26 106 36 241H-37Z" fill="#bd9568" stroke="#65452e" stroke-width="5"/><path d="M-15 125L0 143 15 125 20 240H-20Z" fill="#ead5ad"/><path d="M-38 138l-22 65m98-65 23 65" stroke="#bd9568" stroke-width="18" stroke-linecap="square"/><path d="M-59 202l-7 16 18 8 9-17m89-7 7 16-18 8-9-17" fill="#d9b58a" stroke="#65452e" stroke-width="4"/><path d="M-31 72Q-31 24 0 24Q34 24 34 72L27 112Q0 133-27 111Z" fill="#d8ad80" stroke="#754d34" stroke-width="5"/><path d="M-34 75Q-43 29-9 13Q28 1 41 43L35 79 18 50 0 43-20 59-29 86Z" fill="#493126" stroke="#241710" stroke-width="6"/><path d="M-17 81h5m24 0h5" stroke="#38251c" stroke-width="5"/><path d="M-7 98q8 5 16 0" fill="none" stroke="#986747" stroke-width="3"/><path d="M-27 117L0 137 27 117" fill="none" stroke="#f0d9ad" stroke-width="5"/><path d="M-22 151l-7 70m50-70 8 70M0 143v94" stroke="#f0d7aa" stroke-width="3" opacity=".7"/></g>';
+ if(book){
+  art+='<g transform="translate(70 220)"><path d="M0 0Q65-24 130 0V105Q65 80 0 105Z" fill="#f4e7c8" stroke="#805532" stroke-width="7"/><path d="M130 0Q195-24 260 0V105Q195 80 130 105Z" fill="#fff0d1" stroke="#805532" stroke-width="7"/><path d="M130 0V105" stroke="#a77a4d" stroke-width="5"/><path d="M22 25h83m-83 17h88m-88 17h72m-72 17h85m-62 17h57M154 25h83m-83 17h88m-88 17h72m-72 17h85" stroke="#a17a52" stroke-width="4" stroke-linecap="round"/><path d="M278 90l25-22 24 22-24 21Z" fill="#d6a54e" stroke="#79502f" stroke-width="5"/></g>';
+ }else if(cross){
+  art+='<g><path d="M470 100V285M420 160H520" stroke="#6d482f" stroke-width="23" stroke-linecap="square"/><path d="M470 100V285M420 160H520" stroke="#b88b59" stroke-width="8" stroke-linecap="square"/><path d="M430 285h80" stroke="#6d482f" stroke-width="12"/></g>';
+ }else if(kind==='three'){
+  art+='<g><path d="M500 180q-50-75-100 0 50 70 100 0Z" fill="#fff0c7" stroke="#9a754b" stroke-width="5"/><circle cx="450" cy="180" r="15" fill="#d6a34d"/><path d="M530 230l35-55 35 55Z" fill="#e4c27c" stroke="#79552f" stroke-width="5"/></g>';
  }
- if(/어원|유래|뜻|단어|사전|글자|언어|etymology|origin/.test(scene)){
-  art+='<g transform="translate(70 105)"><rect x="-12" y="142" width="520" height="18" fill="#39251a"/><rect x="0" y="126" width="492" height="16" fill="#765033"/><path d="M24 125L24 28Q118 4 212 28V125Q118 103 24 125Z" fill="#e8d4a8" stroke="#6e4a2c" stroke-width="7"/><path d="M212 28Q306 4 400 28V125Q306 103 212 125Z" fill="#f3e4c1" stroke="#6e4a2c" stroke-width="7"/><path d="M212 29v96" stroke="#9a7449" stroke-width="5"/><path d="M48 48h125m-125 18h135m-135 18h111m-111 18h128" stroke="#9d7046" stroke-width="4"/><path d="M238 48h130m-130 18h142m-142 18h116m-116 18h134" stroke="#9d7046" stroke-width="4"/><rect x="418" y="72" width="58" height="52" fill="#9a6037" stroke="#57351f" stroke-width="5"/><path d="M426 82h42m-42 10h35m-35 10h39" stroke="#f0d5a3" stroke-width="3"/><path d="M448 70V35m-10 10 10-12 10 12" stroke="#d4a85f" stroke-width="5" fill="none"/><circle cx="448" cy="29" r="8" fill="#f4d58a"/></g>';
- }
- if(/사람|인물|아이|여인|남자|여자|기도|기다리|홀로|외로|두려|불안|지친|걷는|돌아오|마주|손을|무릎|창가|human|person|prayer|waiting/.test(scene)){
-  art+='<g transform="translate(315 100)" fill="none" stroke-linecap="square"><path d="M-18 77l9-3m18 0 9 3M-3 91l3 4 3-4M-9 103q9 6 18 0" stroke="#6c4733" stroke-width="3"/><path d="M-24 63q8-17 24-17t24 17" stroke="#3a251b" stroke-width="5"/><path d="M-29 127l13 12 16 6 16-6 13-12M-30 155l18 9m-13 8 12 6m27-23-18 9m13 8-12 6" stroke="#f2d9b0" stroke-width="3" opacity=".8"/><path d="M-52 205l-8 12 8 4 8-11m92-5 8 12-8 4-8-11" stroke="#edc99b" stroke-width="3"/><path d="M-61 218l-4 8 17 7 5-8m83-7 4 8-17 7-5-8" stroke="#8a5c3c" stroke-width="2"/><path d="M-22 145l-7 64m49-64 7 64M0 144v88" stroke="#fff0cf" stroke-width="2" opacity=".6"/></g>';
- }
- art+='<path d="M0 376H640" stroke="#b59a6b" stroke-width="5" opacity=".7"/><path d="M20 386h600" stroke="#26362e" stroke-width="9"/>';
- return '<div class="faith-illustration scene-illustration"><div class="faith-illustration-title">✦ '+title+'</div><svg viewBox="0 0 3000 2000" role="img" aria-label="'+title+'"><defs><pattern id="faithPixel" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="transparent"/><rect width="1" height="1" fill="#ffffff" opacity=".10"/><rect x="2" y="3" width="1" height="1" fill="#100b08" opacity=".12"/></pattern></defs><g transform="scale(4.6875)">'+art+'</g><rect width="3000" height="2000" fill="url(#faithPixel)"/><rect x="30" y="30" width="2940" height="1940" fill="none" stroke="'+palettes[1]+'" stroke-width="24"/></svg><div class="faith-illustration-caption">'+caption+'</div></div>';
+ // A clear, full-body person is the visual anchor. Gesture changes with the question.
+ const personX=prayer?320:path?385:390, personY=160;
+ const armPose=prayer
+  ?'<path d="M-18 112L-42 83-30 55M18 112L42 83 30 55" fill="none" stroke="#c98f68" stroke-width="19" stroke-linecap="round"/><path d="M-30 55L-12 35M30 55L12 35" fill="none" stroke="#c98f68" stroke-width="12" stroke-linecap="round"/>'
+  :storm?'<path d="M-18 112L-54 145-74 130M18 112L53 143 72 126" fill="none" stroke="#c98f68" stroke-width="20" stroke-linecap="round"/>'
+  :'<path d="M-18 112L-55 160-66 202M18 112L55 154 67 196" fill="none" stroke="#c98f68" stroke-width="20" stroke-linecap="round"/>';
+ art+='<g transform="translate('+personX+' '+personY+')">';
+ art+='<ellipse cx="0" cy="236" rx="62" ry="12" fill="#294333" opacity=".35"/>';
+ art+='<path d="M-28 108Q0 92 28 108L43 194 24 205H-24L-43 194Z" fill="#a85f43" stroke="#68432f" stroke-width="5"/><path d="M-12 112L0 132 12 112 18 195H-18Z" fill="#e8d2a8"/><path d="M-22 122L-8 146 0 132 8 146 22 122" fill="none" stroke="#f2e1c3" stroke-width="4"/>';
+ art+=armPose;
+ art+='<path d="M-20 194L-25 226-29 235H-4L0 202 5 235H30L24 226 20 194" fill="#59402f" stroke="#3c2b22" stroke-width="5"/><path d="M-29 235h25m9 0h25" stroke="#3d3029" stroke-width="9" stroke-linecap="round"/>';
+ art+='<path d="M-25 47Q-25 8 0 8Q27 8 27 47L22 83Q0 105-22 83Z" fill="#d6a17a" stroke="#80543c" stroke-width="4"/><path d="M-27 48Q-34 10-8 0 18-9 30 19L28 48 13 29 0 26-14 36-23 57Z" fill="#493329" stroke="#33251f" stroke-width="5"/><path d="M-13 51h5m15 0h5" stroke="#33251f" stroke-width="4" stroke-linecap="round"/><path d="M-5 68q6 4 12 0" fill="none" stroke="#8b5542" stroke-width="3" stroke-linecap="round"/><path d="M-20 89L0 107 20 89" fill="none" stroke="#f2dfc1" stroke-width="4"/>';
+ art+='</g>';
+ if(indoor)art+='<path d="M0 360H640" stroke="#815a3b" stroke-width="5"/>';
+ art+='</svg>';
+ return '<div class="faith-illustration scene-illustration"><div class="faith-illustration-title">✦ '+title+'</div>'+art+'<div class="faith-illustration-caption">'+caption+'</div></div>';
 }
 let history=[],chatBusy=false,chatError='',lastFailedQuestion='',chatConversations=[],activeChatId=null,chatHistoryVisible=false;
 function chatTitle(messages){
@@ -756,3 +788,5 @@ renderChat();
 </script>
 </body></html>
 <style id="faith-high-resolution-scenes">#chat .faith-illustration.scene-illustration{width:100%;max-width:760px;margin:18px 0 10px;padding:14px;background:linear-gradient(180deg,#2b1b13,#1b120e);border:3px solid #b18451;box-shadow:inset 0 0 0 3px #120b08,5px 5px 0 #0d0806}#chat .faith-illustration.scene-illustration svg{display:block;width:100%;height:auto;max-height:none;image-rendering:pixelated;shape-rendering:crispEdges}#chat .faith-illustration.scene-illustration .faith-illustration-title{font-size:18px;line-height:1.5;color:#ffe0a7;margin:2px 0 12px}#chat .faith-illustration.scene-illustration .faith-illustration-caption{font-size:14px;line-height:1.65;margin-top:10px}</style>
+
+<style id="faith-paint-style">#chat .faith-illustration.scene-illustration{width:100%;max-width:680px;margin:16px 0 8px;padding:10px;background:#f4e6c9;border:2px solid #a77a4c;border-radius:8px;box-shadow:3px 4px 0 #0e0906}#chat .faith-illustration.scene-illustration .faith-illustration-title{color:#4d3320;font-weight:700;margin:0 0 8px}#chat .faith-illustration.scene-illustration .gart{display:block;width:100%;max-width:none;height:auto;margin:0;border:1px solid #77583b;border-radius:3px;shape-rendering:geometricPrecision;image-rendering:auto}#chat .faith-illustration.scene-illustration .faith-illustration-caption{color:#5b422d;font-size:14px;line-height:1.55;margin-top:8px}#chat .faith-illustration.concept-illustration svg{shape-rendering:geometricPrecision;image-rendering:auto}</style>
