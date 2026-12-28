@@ -258,7 +258,7 @@ async function loadChapter(ch){activeBook=$('bookSelect').value||'GEN';const b=b
 function moveChapter(n){loadChapter(activeChapter+n)}
 function selectVerse(n){document.querySelectorAll('.verse-line').forEach(x=>x.classList.remove('selected'));$('verse-'+n)?.classList.add('selected');const v=chapterData?.verses?.find(x=>x.verse===n);$('selectedVerse').style.display='block';$('selectedVerse').textContent=(books.find(b=>b.osis===activeBook)?.name||activeBook)+' '+activeChapter+':'+n+' — '+(v?.text||'');}
 function formatFaithAnswer(value){
- const lines=String(value||'').split(/\n+/);
+ const lines=String(value||'').split('\n');
  let out='',paragraph=[];
  const flush=()=>{if(paragraph.length){out+='<p class="faith-answer-paragraph">'+esc(paragraph.join(' '))+'</p>';paragraph=[]}};
  lines.forEach(line=>{
