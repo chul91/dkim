@@ -140,6 +140,17 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 #newChat:disabled{opacity:.5}
 @media(min-width:900px){#chat.active{min-height:calc(100vh - 190px)}.messages{max-height:58vh}.chat-composer{bottom:0}}
 
+
+/* TIGHTER READING + RICHER STORY ILLUSTRATIONS */
+#chat .messages{gap:14px}
+#chat .msg.ai{line-height:1.68}
+#chat .msg.ai br+br{display:none}
+#chat .faith-answer-heading{margin:7px 0 2px;line-height:1.4}
+#chat .faith-illustration{width:100%;max-width:560px;margin:10px 0 4px;padding:10px;background:linear-gradient(145deg,#2b1d16,#1b120e);border:2px solid #9b7044;box-shadow:inset 0 0 0 2px #120b08}
+#chat .gart{width:100%;max-width:560px;height:auto;max-height:none;margin:0;border-radius:2px;image-rendering:pixelated;shape-rendering:geometricPrecision}
+#chat .faith-illustration-title{margin:8px 0 2px;font-size:14px;color:#f4d39a}
+#chat .faith-illustration-caption{font-size:13px;line-height:1.5;margin-top:3px}
+@media(min-width:900px){#chat .messages{gap:18px}#chat .faith-illustration{max-width:620px}}
 </style></head>
 <body><div id="loginGate" class="login-gate"><div class="login-card"><div class="login-book">✦</div><h1>MY FAITH</h1><p>나만의 신앙생활 서재에 오신 것을 환영합니다.<br>등록된 아이디를 입력해 주세요.</p><input id="loginId" class="field" maxlength="24" autocomplete="username" placeholder="아이디 입력" style="text-align:center"><button class="action" onclick="loginById()">입장하기</button><div id="loginError" class="login-error"></div><p style="font-size:10px;margin-top:12px">등록된 사용자만 이용할 수 있습니다.</p></div></div><main class="shell" id="appShell" style="display:none">
 <header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">LOG OUT ↗</button></header>
@@ -561,6 +572,31 @@ function art(q,a,data){
  }else{
   z+=px(132,93,56,56,palettes[0])+px(143,76,34,22,'#f4d9a5')+px(120,149,80,19,palettes[1]);
   z+=px(50,144,30,25,'#627b59')+px(242,137,30,32,'#627b59');
+ }
+ // Draw a fully formed story character when the question's essence involves a person.
+ if(/사람|인물|아이|어린|여인|남자|여자|기도|기다리|홀로|외로|두려|불안|지친|걷는|돌아오|마주|손을|무릎|창가|human|person|prayer|waiting/.test(scene)){
+  z+='<ellipse cx="157" cy="169" rx="34" ry="7" fill="#101914" opacity=".75"/>';
+  z+='<path d="M139 111L130 123 119 148 128 153 143 135 139 165 178 165 174 135 190 153 199 147 183 120 172 111Z" fill="#6b4934" stroke="#24170f" stroke-width="3"/>';
+  z+='<path d="M143 115L151 122 164 122 173 114 180 163 137 163Z" fill="#c49a67" stroke="#563a27" stroke-width="3"/>';
+  z+='<path d="M151 124L158 131 165 124 169 163 147 163Z" fill="#ead2a5"/><path d="M143 137L151 142 146 163 138 163Z" fill="#a77a50"/><path d="M171 137L164 142 169 163 178 163Z" fill="#8e633f"/>';
+  z+='<path d="M133 121L122 143 128 148 144 132M178 121L193 143 187 149 172 132" fill="none" stroke="#c49a67" stroke-width="9" stroke-linecap="square"/>';
+  z+='<path d="M122 142l-2 8 8 4 5-7M191 142l3 8-8 4-5-7" fill="#d9b58a" stroke="#80583a" stroke-width="2"/>';
+  z+='<path d="M143 91Q143 72 158 72Q175 72 175 92L172 112Q160 124 146 111Z" fill="#d8ad80" stroke="#754d34" stroke-width="3"/>';
+  z+='<path d="M141 94Q136 77 151 68Q169 63 178 81L176 94 169 85 160 82 151 89 145 101Z" fill="#493126" stroke="#241710" stroke-width="3"/>';
+  z+='<path d="M148 99h3M164 99h3" stroke="#38251c" stroke-width="3"/><path d="M154 107q5 4 9 0" fill="none" stroke="#986747" stroke-width="2"/>';
+  z+='<path d="M143 116l15 9 16-10" fill="none" stroke="#f0d9ad" stroke-width="3"/><path d="M151 127l7 8 7-8" fill="none" stroke="#8d6848" stroke-width="2"/>';
+  z+='<path d="M146 139l-3 18M153 143l-1 18M169 140l4 19M160 135v26" stroke="#f0d7aa" stroke-width="2" opacity=".7"/>';
+ }
+ if(/창문|창가|방 안|실내|새벽|기다리|밤|비 내리|비가|window|dawn|night|rain/.test(scene)){
+  z+=px(18,38,68,80,'#765338')+px(24,44,56,68,'#9c7950')+px(29,49,46,58,'#273c50')+px(50,49,4,58,'#c49b67')+px(29,76,46,4,'#c49b67');
+  z+='<path d="M30 54l-5 12m18-15l-5 13m31-7l-5 14m-32 12l-4 11" stroke="#9eb9c0" stroke-width="2" opacity=".8"/>';
+ }
+ if(/촛불|등불|램프|작은 빛|불빛|촛대|candle|lamp|lantern/.test(scene)){
+  z+=px(235,130,22,28,'#9b7045')+px(241,119,10,12,'#f3d79b')+'<path d="M246 118Q234 105 246 91Q258 105 246 118Z" fill="#f7d77d"/><path d="M246 112Q241 104 246 98Q252 106 246 112Z" fill="#fff1c6"/>';
+  z+='<circle cx="246" cy="111" r="29" fill="#f1ca76" opacity=".10"/>';
+ }
+ if(/편지|쪽지|편지지|글을 쓰|기록|letter|writing/.test(scene)){
+  z+=px(209,145,39,27,'#e8d3a8')+px(213,150,31,2,'#9b7045')+px(213,157,24,2,'#9b7045')+px(213,164,28,2,'#9b7045');
  }
  // Add scene-specific objects from the model's visual brief so the image follows the actual answer.
  if(/배|방주|노아|배를 타|boat|ark/.test(scene)){
