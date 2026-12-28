@@ -187,7 +187,7 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 @media(min-width:900px){#chat .faith-illustration.concept-illustration{max-width:760px;padding:16px}#chat .faith-illustration.concept-illustration .faith-illustration-title{font-size:20px}}
 </style></head>
 <body><div id="loginGate" class="login-gate"><div class="login-card"><div class="login-book">✦</div><h1>MY FAITH</h1><p>나만의 신앙생활 서재에 오신 것을 환영합니다.<br>등록된 아이디를 입력해 주세요.</p><input id="loginId" class="field" maxlength="24" autocomplete="username" placeholder="아이디 입력" style="text-align:center"><button class="action" onclick="loginById()">입장하기</button><div id="loginError" class="login-error"></div><p style="font-size:10px;margin-top:12px">등록된 사용자만 이용할 수 있습니다.</p></div></div><main class="shell" id="appShell" style="display:none">
-<header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">LOG OUT ↗</button></header>
+<header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">DEV MODE</button></header>
 <section id="home" class="page active">
 <div class="hero"><div class="eyebrow">WELCOME TO YOUR FAITH JOURNEY</div><h1>말씀 안에서 쉬어가요</h1><p>오늘의 작은 믿음이 모여<br>나만의 신앙 이야기가 됩니다.</p></div>
 <div class="book-stage"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><button class="book-button" onclick="go('bible')" aria-label="성경 읽기"><svg viewBox="0 0 220 150" aria-hidden="true"><path fill="#6b3c20" stroke="#d5a15c" stroke-width="5" d="M13 45Q56 20 108 45Q163 20 207 45V125Q159 100 110 126Q60 100 13 125Z"/><path fill="#f1d7a1" stroke="#754525" stroke-width="5" d="M18 42Q58 20 106 44V113Q60 91 18 112ZM114 44Q161 20 202 42V112Q159 91 114 113Z"/><path fill="none" stroke="#a77a45" stroke-width="3" d="M27 55h68M27 68h68M27 81h68M27 94h68M124 55h67M124 68h67M124 81h67M124 94h67"/><path fill="#9b3f2d" d="M107 112h10v30l-5-5-5 5z"/></svg></button></div><div class="book-hint">성경책을 눌러 오늘의 말씀 읽기</div>
@@ -335,7 +335,7 @@ function renderFaithIllustration(data){
    sloth:'<path d="M-35-25h70v10h-70zM-35 27h70v10h-70z" fill="#b28d5a" stroke="#60452e" stroke-width="4"/><path d="M-29-12L29 22M29-12L-29 22" stroke="#d6bd8a" stroke-width="4"/><path d="M-18-21h36v42h-36z" fill="#668587" stroke="#334d50" stroke-width="4"/><path d="M-11-12h22M-11 12h22" stroke="#e5d5a7" stroke-width="3"/><path d="M0-31v-12m-8 5 8-5 8 5" stroke="#e0c58f" stroke-width="3"/><path d="M-42 0h9m66 0h9" stroke="#8ba4a0" stroke-width="4"/>',
    other:'<circle r="30" fill="#d4b77e" stroke="#68482d" stroke-width="4"/><path d="M-18 0h36M0-18v36" stroke="#68482d" stroke-width="4"/>'
   };
-  const n=items.length, cols=n>=9?3:n>=5?2:Math.min(2,n), rows=Math.ceil(n/cols), cardW=cols===3?194:296, cardH=178, gap=12;
+  const n=items.length, cols=n>=9?2:n>=5?2:Math.min(2,n), rows=Math.ceil(n/cols), cardW=296, cardH=178, gap=12;
   const top=76, gridH=rows*cardH+(rows-1)*gap, height=top+gridH+22;
   const cards=items.map((it,i)=>{
    const row=Math.floor(i/cols),col=i%cols;
@@ -345,16 +345,16 @@ function renderFaithIllustration(data){
    const labelRaw=String(it.label||'핵심 항목');
    const fruitMatch=/사랑|희락|화평|오래\s*참음|인내|자비|양선|충성|온유|절제/.test(labelRaw);
    const fruitScenes={
-    '사랑':'<path d="M0 27C-48-4-32-35-10-28 0-25 0-15 0-15 0-15 7-29 20-27 43-22 43 0 0 27Z" fill="#d95c64" stroke="#71333a" stroke-width="4"/><path d="M-56 27q12-24 30-13m82 13q-12-24-30-13" fill="none" stroke="#e7c28a" stroke-width="7" stroke-linecap="round"/><circle cx="-44" cy="-18" r="12" fill="#d9a47b"/><circle cx="44" cy="-18" r="12" fill="#d9a47b"/>',
-    '희락':'<circle cx="0" cy="-2" r="27" fill="#f1c85e" stroke="#8e672f" stroke-width="4"/><path d="M-11-4h5m12 0h5M-10 9q10 12 20 0" stroke="#59402a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0-45v-12m-35 23-9-8m79 8 9-8m-82 45-12 2m94-2 12 2" stroke="#e7c477" stroke-width="5" stroke-linecap="round"/>',
-    '화평':'<path d="M-55 5q25-25 52 0 27-25 58 0-24 37-55 18Q-31 42-55 5Z" fill="#e8e3d1" stroke="#667d78" stroke-width="4"/><path d="M-3 5v28m-1-14-20-12m21 12 20-12" stroke="#8caa83" stroke-width="4" fill="none"/><path d="M-63 42h126" stroke="#9a815d" stroke-width="4"/>',
-    '오래 참음':'<circle cx="-5" cy="-3" r="32" fill="#e8d6ac" stroke="#8b6840" stroke-width="4"/><path d="M-5-27v26l18 11" stroke="#76563a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-48 42q42-18 86 0" stroke="#91a17a" stroke-width="7" fill="none"/><path d="M45-28v38m-9-29 9-9 9 9" stroke="#c49a5e" stroke-width="4"/>',
-    '자비':'<path d="M-55 20q25-37 53-12 27-25 57 12" fill="none" stroke="#c89569" stroke-width="13" stroke-linecap="round"/><path d="M-30-13q30-26 60 0v26q-30 18-60 0Z" fill="#e7d6b5" stroke="#8b6848" stroke-width="4"/><path d="M-13-1h26m-13-13v26" stroke="#83a078" stroke-width="5"/><circle cx="-42" cy="-24" r="10" fill="#d8a17a"/>',
-    '양선':'<path d="M-42 30q-20-34 4-49 24-11 38 17 12-28 38-17 24 15 4 49Z" fill="#8aa56f" stroke="#4e6d49" stroke-width="4"/><path d="M-15 8q15-20 30 0" stroke="#f1d58f" stroke-width="5" fill="none"/><path d="M0-3v34m-16-14 16 14 16-14" stroke="#f1d58f" stroke-width="4" fill="none"/>',
-    '충성':'<path d="M0-42 38-27 32 17 0 42-32 17-38-27Z" fill="#6686a1" stroke="#344f68" stroke-width="4"/><path d="M-18-2l13 14 25-29" stroke="#f3e4bd" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-54 39h108" stroke="#c4a06b" stroke-width="4"/>',
-    '온유':'<path d="M-48 14q20-30 48-10 28-20 48 10-22 27-48 8-26 19-48-8Z" fill="#e7e0cc" stroke="#7e8d7b" stroke-width="4"/><path d="M-3 1q-8-18 5-25 14 8 7 25" fill="#d7a66e" stroke="#80603f" stroke-width="3"/><path d="M-60 34q60-22 120 0" stroke="#91a77c" stroke-width="5" fill="none"/>',
-    '절제':'<path d="M0-37v73M-42-19h84M-31-19l-17 29h34Zm31 0L-17 10h34Z" stroke="#8b6843" stroke-width="4" fill="none"/><path d="M-53 11q6 16 24 0m34 0q18 16 24 0" fill="#e8c77d" stroke="#8b6843" stroke-width="3"/><path d="M-13 37h26" stroke="#66836a" stroke-width="6" stroke-linecap="round"/>'
-   };
+    '사랑':'<g stroke="#493126" stroke-width="3"><circle cx="88" cy="28" r="12" fill="#d9a47e"/><circle cx="158" cy="28" r="12" fill="#c88f69"/><path d="M70 88V55q2-14 18-14t18 14v33Zm52 0V55q2-14 18-14t18 14v33Z" fill="#6f8d79"/><path d="M105 55q18 22 36 0" fill="none" stroke="#d9a47e" stroke-width="10" stroke-linecap="round"/><path d="M104 27q-12-14 0-20 10 1 12 9 5-10 15-8 13 8-3 21l-12 9Z" fill="#cf5960"/></g>',
+    '희락':'<g stroke="#493126" stroke-width="3"><circle cx="218" cy="24" r="17" fill="#f4ca65"/><path d="M218 0v-7m-24 12-8-8m56 8 8-8" stroke="#e8bb59" stroke-width="4"/><circle cx="132" cy="30" r="13" fill="#d6a17a"/><path d="M110 88V54q2-13 22-13t22 13v34Z" fill="#d17a55"/><path d="M112 59 83 31m71 28 28-28" fill="none" stroke="#d6a17a" stroke-width="10" stroke-linecap="round"/><path d="M124 30h5m12 0h5m-18 9q8 8 16 0" stroke="#55372b" stroke-width="2" fill="none"/></g>',
+    '화평':'<g stroke="#493126" stroke-width="3"><path d="M20 87h230" stroke="#9b815d" stroke-width="4"/><circle cx="78" cy="28" r="12" fill="#d6a17a"/><circle cx="190" cy="28" r="12" fill="#c99570"/><path d="M58 88V54q2-14 20-14t20 14v34Zm92 0V54q2-14 20-14t20 14v34Z" fill="#78927a"/><path d="M98 56l30 13 30-13" fill="none" stroke="#d6a17a" stroke-width="10" stroke-linecap="round"/><path d="M118 18q14-15 28 0" fill="none" stroke="#e5c78c" stroke-width="4"/></g>',
+    '오래 참음':'<g stroke="#493126" stroke-width="3"><circle cx="112" cy="29" r="12" fill="#d6a17a"/><path d="M91 88V55q2-14 21-14t21 14v33Z" fill="#7d8d78"/><path d="M132 55l24 16" stroke="#d6a17a" stroke-width="9" stroke-linecap="round"/><rect x="181" y="13" width="42" height="68" rx="18" fill="#e8d6ac" stroke="#8b6840" stroke-width="4"/><path d="M202 17v27l13 10" stroke="#76563a" stroke-width="4" fill="none"/><path d="M181 47h42" stroke="#8b6840" stroke-width="3"/><path d="M35 86q20-22 40 0" fill="none" stroke="#91a17a" stroke-width="5"/></g>',
+    '자비':'<g stroke="#493126" stroke-width="3"><circle cx="82" cy="29" r="12" fill="#d6a17a"/><path d="M62 88V56q2-14 20-14t20 14v32Z" fill="#719079"/><circle cx="183" cy="58" r="11" fill="#c99570"/><path d="M165 88V76q2-13 18-13t18 13v12Z" fill="#b87955"/><path d="M100 57q28 10 54 12" stroke="#d6a17a" stroke-width="10" stroke-linecap="round"/><path d="M148 65l11 6-8 10" fill="none" stroke="#d6a17a" stroke-width="7" stroke-linecap="round"/><path d="M174 43q9-12 18 0" fill="none" stroke="#e6c98e" stroke-width="4"/></g>',
+    '양선':'<g stroke="#493126" stroke-width="3"><circle cx="94" cy="28" r="12" fill="#d6a17a"/><path d="M73 88V55q2-14 21-14t21 14v33Z" fill="#708b78"/><path d="M113 58l34 14" stroke="#d6a17a" stroke-width="9" stroke-linecap="round"/><path d="M148 57h47v25h-47Z" fill="#a9784b"/><path d="M155 57q6-16 14 0 8-16 16 0" fill="#e7c57e"/><circle cx="211" cy="45" r="10" fill="#c99570"/><path d="M197 88V63q2-10 14-10t14 10v25Z" fill="#a98268"/><path d="M149 72h43" stroke="#f2dfc1" stroke-width="3"/></g>',
+    '충성':'<g stroke="#493126" stroke-width="3"><circle cx="104" cy="27" r="12" fill="#d6a17a"/><path d="M83 88V54q2-14 21-14t21 14v34Z" fill="#71869a"/><path d="M87 58 69 75m53-17 17 17" stroke="#d6a17a" stroke-width="9" stroke-linecap="round"/><rect x="164" y="28" width="57" height="48" fill="#b58a58"/><path d="M174 42h37m-37 10h30m-30 10h34" stroke="#f2dfc1" stroke-width="3"/><path d="M193 21l9-10 9 10" fill="none" stroke="#e4c47d" stroke-width="4"/></g>',
+    '온유':'<g stroke="#493126" stroke-width="3"><circle cx="104" cy="28" r="12" fill="#d6a17a"/><path d="M82 88V55q2-14 22-14t22 14v33Z" fill="#8b7891"/><path d="M93 56q26 17 48 2" fill="none" stroke="#d6a17a" stroke-width="10" stroke-linecap="round"/><path d="M152 51q17-15 33 0l-8 8h-17Z" fill="#f0e8d5" stroke="#8b8b7a" stroke-width="2"/><path d="M165 49l-6-12m19 13 8-9m-18 20 8 8" stroke="#8b8b7a" stroke-width="2"/><circle cx="177" cy="51" r="2" fill="#493126"/></g>',
+    '절제':'<g stroke="#493126" stroke-width="3"><circle cx="105" cy="28" r="12" fill="#d6a17a"/><path d="M84 88V55q2-14 21-14t21 14v33Z" fill="#708b78"/><path d="M87 57 68 42m57 15 18-15" fill="none" stroke="#d6a17a" stroke-width="9" stroke-linecap="round"/><path d="M174 18v60m-23-42h46" stroke="#8b6843" stroke-width="4"/><path d="M151 36l-12 22h24Zm46 0 12 22h-24Z" fill="#e8c77d" stroke="#8b6843" stroke-width="3"/><path d="M160 78h28" stroke="#66836a" stroke-width="6" stroke-linecap="round"/></g>'
+   };;
    const fruitKey=Object.keys(fruitScenes).find(k=>k===labelRaw||((k==='오래 참음')&&/인내/.test(labelRaw)));
    const infer=[['pride',/교만|오만|자만/],['greed',/탐욕|욕심|탐심/],['lust',/색욕|정욕|음욕/],['envy',/시기|질투/],['gluttony',/탐식|과식|폭식/],['wrath',/분노|격노|화/],['sloth',/나태|게으름|태만/]];
    if(!symbols[symbol]||symbol==='other'){const match=infer.find(x=>x[1].test(labelRaw));if(match)symbol=match[0]}
@@ -393,8 +393,8 @@ function renderFaithIllustration(data){
     const sceneBg='<rect x="12" y="12" width="'+(cardW-24)+'" height="100" fill="'+fc+'"/><path d="M12 92h'+(cardW-24)+'" stroke="#d7bd8c" stroke-width="3"/><circle cx="'+(cardW-34)+'" cy="25" r="3" fill="#f4d99b"/>';
     const glints='';
     const figure='';
-    const fruitScene='<g transform="translate('+(cardW/2)+' 61) scale('+(cols===3?0.72:1)+')">'+sceneArt+'</g>';
-    const descShort=esc(String(it.description||'').slice(0,cols===3?36:75));
+    const fruitScene='<g transform="translate('+(cardW/2)+' 61) scale(1)">'+sceneArt+'</g>';
+    const descShort=esc(String(it.description||'').slice(0,75));
     return '<g transform="translate('+x+' '+y+')"><rect width="'+cardW+'" height="'+cardH+'" fill="#49301f" stroke="#c69b60" stroke-width="3"/><rect x="5" y="5" width="'+(cardW-10)+'" height="'+(cardH-10)+'" fill="#302017" stroke="#795535" stroke-width="2"/>'+sceneBg+fruitScene+'<rect x="12" y="116" width="'+(cardW-24)+'" height="1" fill="#a47a4c"/><text x="18" y="137" fill="#f4d59c" font-size="15" font-weight="bold">'+label+'</text><text x="18" y="156" fill="#d4b68b" font-size="8">'+descShort+'</text></g>';
    }
    // Build the miniature scene from the meaning of each concept, not a repeated mountain backdrop.
@@ -619,7 +619,21 @@ async function askPastor(retry=false){
  finally{chatBusy=false;btn.disabled=false;btn.textContent='보내기';renderChat()}
 }
 $('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askPastor()}});renderChat();
-$('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')loginById()});if(currentUser&&sessionToken){$('loginGate').style.display='none';$('appShell').style.display='block';goals=read('goals',[]);history=read('chat',[]);activeChatId=read('activeChatId',null);renderGoals();renderChat();loadChatConversations()}else{currentUser='';sessionToken='';sessionStorage.removeItem('mf_user');sessionStorage.removeItem('mf_token');$('loginGate').style.display='flex'}
+$('loginGate').style.display='none';$('appShell').style.display='block';
+async function bootFaithApp(){
+ try{
+  if(!currentUser||!sessionToken){
+   currentUser=localStorage.getItem('mf_dev_user')||'dev_'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');
+   localStorage.setItem('mf_dev_user',currentUser);
+   const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser})});
+   const d=await r.json();if(!r.ok)throw Error(d.error||'개발 모드 연결에 실패했어요.');
+   sessionToken=d.token;sessionStorage.setItem('mf_user',currentUser);sessionStorage.setItem('mf_token',sessionToken);
+  }
+  goals=read('goals',[]);history=read('chat',[]);activeChatId=read('activeChatId',null);
+  renderGoals();renderChat();loadChatConversations();
+ }catch(e){$('appShell').style.display='none';$('loginGate').style.display='flex';$('loginGate').innerHTML='<div class="login-card"><h1>MY FAITH</h1><p>'+esc(e.message)+'</p><button class="action" onclick="location.reload()">다시 연결</button></div>'}
+}
+bootFaithApp();
 const quiz=[
 {q:'고래에게 삼켜졌다가 하나님의 명령으로 육지에 나온 사람은?',a:['모세','요나','엘리야'],c:1,e:'요나 1–2장 — 요나는 큰 물고기 뱃속에서 하나님께 기도했고, 하나님은 물고기에게 명하셔서 요나를 육지에 토하게 하셨어요.'},
 {q:'구약에서 죽음을 경험하지 않고 회오리바람 가운데 하늘로 올라간 선지자는?',a:['엘리야','엘리사','이사야'],c:0,e:'열왕기하 2:11 — 엘리야는 불수레와 불말이 나타난 가운데 회오리바람을 타고 하늘로 올라갔어요.'},
