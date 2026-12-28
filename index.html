@@ -623,7 +623,7 @@ $('loginGate').style.display='none';$('appShell').style.display='block';
 async function bootFaithApp(){
  try{
   if(!currentUser||!sessionToken){
-   currentUser=localStorage.getItem('mf_dev_user')||'dev_'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');
+   currentUser=localStorage.getItem('mf_dev_user')||'dev_'+Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>x.toString(16).padStart(2,'0')).join('');
    localStorage.setItem('mf_dev_user',currentUser);
    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser})});
    const d=await r.json();if(!r.ok)throw Error(d.error||'개발 모드 연결에 실패했어요.');
