@@ -767,22 +767,8 @@ function art(q,a,data){
  if(labels.length)z+='<div class="faith-illustration-caption">'+labels.map(x=>'<span style="display:inline-block;margin:3px 5px 0 0;padding:2px 6px;border:1px solid #8b6842">'+esc(String(x).slice(0,18))+'</span>').join('')+'</div>';
  return '<div class="faith-illustration">'+z+'</div>';
 }
-// Keep the real illustration renderer available; never replace it with an empty stub.
-const oldChat=renderChat;
-renderChat=()=>{
- oldChat();
- const box=$('messages');
- if(!history.length&&!chatBusy){box.innerHTML='<div class="gwelcome">평안해요.<br>무엇이 궁금한가요?</div>';return}
- let q='',last;
- history.forEach((m,i)=>{
-  if(m.role==='user'){q=m.content;return}
-  const el=box.children[i];
-  if(el){el.insertAdjacentHTML('beforeend',art(q,m.content,m.illustration));last=el}
- });
- if(!chatBusy&&!chatError&&last&&history[history.length-1].role==='assistant'){
-  box.style.scrollBehavior='auto';box.scrollTop=last.offsetTop-10;
- }
-};
+// The main renderChat already places one illustration per assistant message.
+ // Do not append it a second time: that caused duplicate identical drawings.
 renderChat();
 })();
 </script>
