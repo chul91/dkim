@@ -298,6 +298,32 @@ function renderFaithIllustration(data){
  const title=esc(String(data.title||'한눈에 이해하기').slice(0,70));
  const caption=esc(String(data.caption||'질문의 핵심을 그림으로 정리했어요.').slice(0,180));
  const items=Array.isArray(data.items)?data.items.slice(0,8):[];
+ const semanticText=[data.title,data.caption,data.scene].filter(Boolean).join(' ');
+ const isPrayer=data.type==='light'||/기도|간구|기도하다|기도해야|pray|prayer/i.test(semanticText);
+ if(data.layout!=='concept_grid'&&isPrayer){
+  const svg='<svg class="gart" viewBox="0 0 640 400" role="img" aria-label="기도로 마음을 하나님께 나누고 평안을 얻는 모습" xmlns="http://www.w3.org/2000/svg">'+
+   '<rect width="640" height="400" fill="#f1dfbd"/><rect y="0" width="640" height="22" fill="#d5bd98"/>'+
+   '<rect x="0" y="286" width="640" height="114" fill="#b58b61"/><path d="M0 288H640" stroke="#805a3d" stroke-width="7"/>'+
+   '<rect x="420" y="48" width="160" height="150" rx="5" fill="#795338" stroke="#5d3c29" stroke-width="8"/><rect x="432" y="60" width="136" height="126" fill="#f7d98d"/><path d="M500 60V186M432 123H568" stroke="#fff0c8" stroke-width="9"/>'+
+   '<path d="M430 188L480 238 500 188 520 238 570 188" fill="#f5d98f" opacity=".65"/>'+
+   '<path d="M52 96Q80 60 115 85Q145 45 178 81Q211 86 203 121H65Q42 118 52 96Z" fill="#87929a"/><path d="M70 133l-10 24m52-24-10 24m53-24-10 24" stroke="#6f8797" stroke-width="7" stroke-linecap="round"/>'+
+   '<path d="M205 112Q250 78 295 113" fill="none" stroke="#c59a5c" stroke-width="5" stroke-dasharray="8 9"/><path d="M282 100l16 13-18 5" fill="none" stroke="#c59a5c" stroke-width="5"/>'+
+   '<rect x="238" y="226" width="180" height="15" fill="#79543a"/><path d="M254 241v92m148-92v92" stroke="#79543a" stroke-width="12"/>'+
+   '<path d="M292 225Q320 202 348 225V232H292Z" fill="#f7edda" stroke="#9b754d" stroke-width="4"/><path d="M320 206V229" stroke="#b28a5a" stroke-width="3"/><path d="M294 211Q320 190 346 211" fill="none" stroke="#b28a5a" stroke-width="3"/>'+
+   '<g transform="translate(158 144)"><ellipse cx="0" cy="190" rx="70" ry="12" fill="#765b42" opacity=".25"/>'+
+   '<path d="M-35 115Q-5 92 30 115L44 176Q20 195-38 177Z" fill="#6f8b78" stroke="#4c6655" stroke-width="5"/>'+
+   '<path d="M-27 171L-38 208H-5L4 177 12 208H44L32 171" fill="#5b4636" stroke="#47372c" stroke-width="5"/>'+
+   '<path d="M-27 119L-46 91-22 65M25 119L44 91 22 65" fill="none" stroke="#c98f68" stroke-width="18" stroke-linecap="round"/>'+
+   '<path d="M-22 66L-8 50M22 66L8 50" fill="none" stroke="#c98f68" stroke-width="12" stroke-linecap="round"/>'+
+   '<path d="M-24 45Q-25 4 0 4Q26 4 26 45L20 76Q0 96-20 76Z" fill="#d6a17a" stroke="#80543c" stroke-width="4"/>'+
+   '<path d="M-26 43Q-32 5-6-4 18-10 29 18L26 47 12 26-2 24-17 34-22 53Z" fill="#493329" stroke="#33251f" stroke-width="5"/>'+
+   '<path d="M-12 48h5m14 0h5" stroke="#33251f" stroke-width="4" stroke-linecap="round"/><path d="M-5 65q6 4 12 0" fill="none" stroke="#8b5542" stroke-width="3"/>'+
+   '<path d="M-5 52L0 60 5 52" fill="none" stroke="#f2dfc1" stroke-width="3"/></g>'+
+   '<path d="M210 75Q300 25 400 80" fill="none" stroke="#e4bd72" stroke-width="4" stroke-dasharray="5 10"/><circle cx="310" cy="54" r="7" fill="#e4bd72"/><circle cx="350" cy="57" r="5" fill="#e4bd72"/>'+
+   '<path d="M460 250q28-18 56 0m-62 18q34-20 68 0" fill="none" stroke="#fff0c8" stroke-width="5" stroke-linecap="round"/>'+
+   '</svg>';
+  return '<div class="faith-illustration scene-illustration"><div class="faith-illustration-title">✦ '+title+'</div>'+svg+'<div class="faith-illustration-caption">'+caption+'</div></div>';
+ }
  if(data.layout==='concept_grid'&&items.length){
   const symbols={
    pride:'<path d="M-35 23L-31 8-23 13-15-5-5 9 0-23 7 9 18-5 26 13 34 8 38 23Z" fill="#d9aa4e" stroke="#57371f" stroke-width="4"/><path d="M-25 24h50v9h-50z" fill="#95602f" stroke="#57371f" stroke-width="3"/><path d="M-13-6l-7-18 16 12M13-6l7-18L4-12" fill="#f0d58a" stroke="#8b5a2d" stroke-width="3"/><path d="M-5 1l5-7 5 7-5 7Z" fill="#fff0b5"/><path d="M-43-33l12 7m62-7-12 7" stroke="#f0d58a" stroke-width="3"/><circle cx="-37" cy="-28" r="3" fill="#f6df9e"/><circle cx="37" cy="-28" r="3" fill="#f6df9e"/>',
