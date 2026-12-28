@@ -176,7 +176,7 @@ layout은 질문의 성격에 따라 반드시 적절히 선택하세요.
         ];
       }
     }
-    if (/성령의\s*열매|열매\s*9\s*가지|아홉\s*가지\s*열매/i.test(latestQuestion)) {
+    if (/성령의\s*열매|열매\s*9\s*가지|아홉\s*가지\s*열매|갈라디아서\s*5장\s*22절/i.test(latestQuestion)) {
       // Galatians 5:22–23 names nine fruits. Normalize the list server-side so a model omission
       // can never silently remove an item from the infographic.
       illustration.layout = "concept_grid";
