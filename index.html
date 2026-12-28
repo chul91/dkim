@@ -511,16 +511,62 @@ const S=[
 ['말씀',/성경|말씀|묵상|율법/,['........','bbb..bbb','wwwbbwww','wbwbbwbw','wwwbbwww','wbwbbwbw','wwwbbwww','bbbbbbbb']]
 ];
 const C={y:'#f3d26b',w:'#fff1d2',b:'#8a5a31',r:'#d9604c',g:'#79a35a',u:'#4f86ad'};
-function art(q,a){
- let best=S[S.length-1],top=0;
- S.forEach(s=>{const re=new RegExp(s[1].source,'g'),n=(q.match(re)||[]).length*5+(a.match(re)||[]).length;if(n>top){top=n;best=s}});
- let h=7;for(const c of q+a)h=(h*31+c.charCodeAt(0))>>>0;
- const rect=(x,y,f,z=1)=>'<rect x="'+x+'" y="'+y+'" width="'+z+'" height="'+z+'" fill="'+f+'"/>';
- let out='<rect width="20" height="12" fill="'+['#1f2a44','#33213d','#173330','#3d2418'][h%4]+'"/>';
- for(let i=0,n=h;i<9;i++){n=(n*48271)%2147483647;out+=rect(n%20,(n>>5)%9,'#fff1d2',.3)}
- out+='<rect y="10" width="20" height="2" fill="#2e1e14"/>';
- best[2].forEach((row,y)=>[...row].forEach((c,x)=>{if(C[c])out+=rect(x+6,y+2,C[c])}));
- return '<svg class="gart" viewBox="0 0 20 12" role="img" aria-label="'+best[0]+' 그림">'+out+'</svg><small class="hint">그림 주제: '+best[0]+'</small>';
+function art(q,a,data){
+ const d=data&&typeof data==='object'?data:null;
+ if(!d)return '';
+ const kind=['scroll','light','path','three','storm','covenant','cross','generic'].includes(d.type)?d.type:'generic';
+ const title=esc(String(d.title||'답변의 핵심 장면').slice(0,70));
+ const caption=esc(String(d.caption||'').slice(0,180));
+ const scene=String(d.scene||d.caption||'').toLowerCase();
+ const labels=(Array.isArray(d.labels)?d.labels:[]).slice(0,3);
+ const palettes={scroll:['#e9c98f','#86572f','#382417'],light:['#f4d88f','#d6a94d','#283047'],path:['#d6b77d','#769267','#253044'],three:['#efd294','#b98b50','#35251e'],storm:['#9db6c2','#e2c27f','#273247'],covenant:['#e7c58b','#9b7445','#283047'],cross:['#e6c78f','#a77848','#292039'],generic:['#e4c58c','#a77b4c','#263044']}[kind];
+ const px=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ let z='<svg class="gart" viewBox="0 0 320 200" role="img" aria-label="'+title+'">';
+ z+=px(0,0,320,200,palettes[2]);
+ // layered sky, distant landscape, and warm pixel highlights
+ z+=px(0,0,320,112,kind==='storm'?'#35485b':'#28334a')+px(0,112,320,88,'#263528');
+ for(let j=0;j<34;j++){let x=(j*73+19)%320,y=(j*37+11)%95;z+=px(x,y,2+(j%3),2,palettes[0])}
+ z+=px(0,112,320,7,'#42533d')+px(0,166,320,34,'#1c2924');
+ // distant hills and layered ground
+ z+= '<path d="M0 126L40 92 78 120 124 82 170 122 220 88 270 120 320 96V170H0Z" fill="'+(kind==='storm'?'#52616b':'#42523e')+'"/>';
+ z+=px(0,171,320,29,'#1c2924');
+ // Main scene changes according to the meaning selected by the model
+ if(kind==='cross'){
+  z+=px(150,54,18,93,palettes[0])+px(126,78,66,15,palettes[0])+px(155,49,8,7,'#fff0c5');
+  z+=px(0,145,320,5,'#6b5038')+px(28,130,42,22,'#4b3528')+px(248,132,44,20,'#4b3528');
+  z+=px(158,24,4,20,'#fff0c5')+px(139,40,40,4,'#eacb83');
+ }else if(kind==='light'){
+  z+= '<circle cx="160" cy="74" r="38" fill="#edcf83"/><circle cx="160" cy="74" r="25" fill="#fff1c7"/>';
+  for(let k=0;k<9;k++)z+=px(157+(k%3)*3,12+Math.floor(k/3)*8,2,5,'#f6d991');
+  z+=px(135,122,50,37,'#55402d')+px(145,110,30,14,'#c49a61')+px(151,97,18,18,'#f4d88f');
+ }else if(kind==='path'){
+  z+='<path d="M112 200L145 145 153 113 167 113 177 145 211 200Z" fill="#c5a16b"/><path d="M145 200L157 145 160 120 164 145 177 200Z" fill="#ead19a"/>';
+  z+=px(150,90,18,24,'#e7c78d')+px(154,82,10,12,'#f1d9ad')+px(145,111,28,23,'#6e8c68');
+  z+=px(28,143,22,24,'#536c4b')+px(270,132,20,30,'#536c4b')+px(35,133,10,10,'#d9b66e');
+ }else if(kind==='storm'){
+  z+=px(0,25,120,22,'#526779')+px(40,17,100,25,'#3d5064')+px(195,28,125,20,'#536477');
+  for(let k=0;k<8;k++)z+=px(18+k*39,75+(k%3)*8,3,20,'#8eb0c1');
+  z+=px(124,131,75,15,'#8a5c39')+px(146,112,28,20,'#d4b071')+px(154,94,12,18,'#f1d7a1');
+  z+=px(0,168,320,8,'#45657a')+px(0,183,320,5,'#6b8791');
+ }else if(kind==='scroll'){
+  z+=px(92,82,136,74,'#8b6038')+px(102,88,116,59,'#f0d9aa')+px(87,78,14,82,'#d2ae70')+px(220,78,14,82,'#d2ae70');
+  for(let k=0;k<5;k++)z+=px(119,100+k*9,80-(k%2)*12,3,'#a77a4b');
+  z+=px(152,58,16,18,'#f0d9aa')+px(142,74,36,8,'#8b6038');
+ }else if(kind==='three'){
+  [[94,119],[160,65],[226,119]].forEach(([x,y],n)=>{z+=px(x-15,y-15,30,30,n===1?'#e9c98f':'#c69a64')+px(x-22,y+15,44,35,'#526d56')+px(x-8,y-26,16,12,'#f2dcae')});
+  z+=px(112,155,96,4,'#d6b77d');
+ }else if(kind==='covenant'){
+  z+=px(48,112,224,42,'#8d633b')+px(58,104,204,8,'#d9b77a')+px(74,80,172,24,'#b48a56');
+  z+=px(144,49,32,54,'#f2d9a7')+px(151,39,18,10,'#fff0c5')+px(135,101,50,9,'#8a6039');
+ }else{
+  z+=px(132,93,56,56,palettes[0])+px(143,76,34,22,'#f4d9a5')+px(120,149,80,19,palettes[1]);
+  z+=px(50,144,30,25,'#627b59')+px(242,137,30,32,'#627b59');
+ }
+ // Foreground stones, flowers and pixel texture add depth without obscuring the subject.
+ for(let k=0;k<18;k++){const x=(k*47+13)%320,y=174+(k%3)*6;z+=px(x,y,5,3,k%2?'#8d744d':'#536b50')}
+ z+='</svg><div class="faith-illustration-title">'+title+'</div><div class="faith-illustration-caption">'+caption+'</div>';
+ if(labels.length)z+='<div class="faith-illustration-caption">'+labels.map(x=>'<span style="display:inline-block;margin:3px 5px 0 0;padding:2px 6px;border:1px solid #8b6842">'+esc(String(x).slice(0,18))+'</span>').join('')+'</div>';
+ return '<div class="faith-illustration">'+z+'</div>';
 }
 renderFaithIllustration=()=>'';
 const oldChat=renderChat;
@@ -532,7 +578,7 @@ renderChat=()=>{
  history.forEach((m,i)=>{
   if(m.role==='user'){q=m.content;return}
   const el=box.children[i];
-  if(el){el.insertAdjacentHTML('beforeend',art(q,m.content));last=el}
+  if(el){el.insertAdjacentHTML('beforeend',art(q,m.content,m.illustration));last=el}
  });
  if(!chatBusy&&!chatError&&last&&history[history.length-1].role==='assistant'){
   box.style.scrollBehavior='auto';box.scrollTop=last.offsetTop-10;
