@@ -151,6 +151,18 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 #chat .faith-illustration-title{margin:8px 0 2px;font-size:14px;color:#f4d39a}
 #chat .faith-illustration-caption{font-size:13px;line-height:1.5;margin-top:3px}
 @media(min-width:900px){#chat .messages{gap:18px}#chat .faith-illustration{max-width:620px}}
+
+/* Paragraph rhythm and high-detail pixel art cards */
+#chat .msg.ai{line-height:1.72}
+#chat .faith-answer-paragraph{margin:0 0 9px;padding:0}
+#chat .faith-answer-paragraph:last-child{margin-bottom:0}
+#chat .faith-answer-heading{margin:9px 0 4px;line-height:1.45}
+#chat .faith-illustration{width:100%;max-width:620px;margin:14px 0 5px;padding:10px;background:#20150f;border:2px solid #9b7044;box-shadow:inset 0 0 0 2px #100a07}
+#chat .faith-illustration svg{display:block;width:100%;height:auto;max-height:none;image-rendering:pixelated;shape-rendering:crispEdges}
+#chat .faith-illustration-title{margin:2px 0 9px;font-size:15px;color:#f4d39a;letter-spacing:.02em}
+#chat .faith-illustration-caption{font-size:13px;line-height:1.55;margin-top:8px;color:#dfc49d}
+#chat .concept-illustration{max-width:680px}
+@media(min-width:900px){#chat .faith-illustration{max-width:680px}}
 </style></head>
 <body><div id="loginGate" class="login-gate"><div class="login-card"><div class="login-book">✦</div><h1>MY FAITH</h1><p>나만의 신앙생활 서재에 오신 것을 환영합니다.<br>등록된 아이디를 입력해 주세요.</p><input id="loginId" class="field" maxlength="24" autocomplete="username" placeholder="아이디 입력" style="text-align:center"><button class="action" onclick="loginById()">입장하기</button><div id="loginError" class="login-error"></div><p style="font-size:10px;margin-top:12px">등록된 사용자만 이용할 수 있습니다.</p></div></div><main class="shell" id="appShell" style="display:none">
 <header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">LOG OUT ↗</button></header>
@@ -246,30 +258,64 @@ async function loadChapter(ch){activeBook=$('bookSelect').value||'GEN';const b=b
 function moveChapter(n){loadChapter(activeChapter+n)}
 function selectVerse(n){document.querySelectorAll('.verse-line').forEach(x=>x.classList.remove('selected'));$('verse-'+n)?.classList.add('selected');const v=chapterData?.verses?.find(x=>x.verse===n);$('selectedVerse').style.display='block';$('selectedVerse').textContent=(books.find(b=>b.osis===activeBook)?.name||activeBook)+' '+activeChapter+':'+n+' — '+(v?.text||'');}
 function formatFaithAnswer(value){
- return esc(value).split('\n').map(line=>{
+ const lines=String(value||'').split(/\n+/);
+ let out='',paragraph=[];
+ const flush=()=>{if(paragraph.length){out+='<p class="faith-answer-paragraph">'+esc(paragraph.join(' '))+'</p>';paragraph=[]}};
+ lines.forEach(line=>{
   const trimmed=line.trim();
-  if(/^(🌿 말씀|💛 묵상|🕊️ 오늘의 한 걸음|📖 함께 읽을 말씀)/.test(trimmed))
-   return '<div class="faith-answer-heading">'+trimmed+'</div>';
-  return trimmed||'';
- }).join('<br>');
+  if(!trimmed){flush();return}
+  if(/^(🌿 말씀|💛 묵상|🕊️ 오늘의 한 걸음|📖 함께 읽을 말씀)/.test(trimmed)){
+   flush();out+='<div class="faith-answer-heading">'+esc(trimmed)+'</div>';return;
+  }
+  paragraph.push(trimmed);
+ });
+ flush();return out;
 }
 function renderFaithIllustration(data){
  if(!data||typeof data!=='object')return '';
- const kind=['scroll','light','path','three','storm','covenant','cross','generic'].includes(data.type)?data.type:'generic';
- const labels=(Array.isArray(data.labels)?data.labels:[]).slice(0,3).map(x=>String(x).slice(0,18));
  const title=esc(String(data.title||'한눈에 이해하기').slice(0,70));
- const caption=esc(String(data.caption||'질문의 핵심 개념을 상징적으로 표현했어요.').slice(0,150));
+ const caption=esc(String(data.caption||'질문의 핵심을 그림으로 정리했어요.').slice(0,180));
+ const items=Array.isArray(data.items)?data.items.slice(0,8):[];
+ if(data.layout==='concept_grid'&&items.length){
+  const symbols={
+   pride:'<path d="M-30 8L-23-17-8-5 0-27 9-5 24-17 31 8Z" fill="#e6bd55" stroke="#59371d" stroke-width="4"/><rect x="-30" y="9" width="60" height="10" fill="#b77d32" stroke="#59371d" stroke-width="3"/><path d="M-18-17l-4-12m42 12 4-12M0-28v-12" stroke="#fff0b0" stroke-width="3"/><circle cx="0" cy="3" r="4" fill="#fff1bc"/>',
+   greed:'<path d="M-28-16q28-22 56 0v32q-28 22-56 0Z" fill="#9d6835" stroke="#422b1c" stroke-width="4"/><circle cx="-14" cy="-6" r="11" fill="#e6c15d" stroke="#795021" stroke-width="3"/><circle cx="8" cy="-12" r="12" fill="#f0d47b" stroke="#795021" stroke-width="3"/><circle cx="16" cy="12" r="10" fill="#c9913e" stroke="#795021" stroke-width="3"/><path d="M8-20v16m-5-11h10m-10 6h10" stroke="#8b5b27" stroke-width="2"/>',
+   lust:'<path d="M0 29C-42 5-37-22-17-24-7-25 0-17 0-10 0-17 8-25 18-24 38-22 42 5 0 29Z" fill="#bd5b60" stroke="#612e32" stroke-width="4"/><path d="M-1-16Q-25-35-34-14M2-16Q25-35 34-14" fill="none" stroke="#f1a4a0" stroke-width="4"/><path d="M0 28v15m0-9q-18-12-24-5m24 5q18-12 24-5" stroke="#6d8b4b" stroke-width="5" fill="none"/>',
+   envy:'<path d="M-38 0Q0-35 38 0 0 35-38 0Z" fill="#b7c18a" stroke="#4a633c" stroke-width="4"/><circle r="16" fill="#e8d8a7" stroke="#4a633c" stroke-width="3"/><circle r="8" fill="#56754a"/><circle r="3" cy="-2" fill="#1d271b"/><path d="M-26-22l-8-8m60 8 8-8" stroke="#d9e0ae" stroke-width="4"/>',
+   gluttony:'<path d="M-35 4Q0 29 35 4L27 22Q0 39-27 22Z" fill="#d6d0bd" stroke="#66513b" stroke-width="4"/><path d="M-24 2q-6-23 7-26 10-2 13 10 8-18 20-10 10 8 2 26Z" fill="#b96c42" stroke="#75432d" stroke-width="3"/><circle cx="-12" cy="-10" r="5" fill="#e9bb63"/><circle cx="13" cy="-12" r="5" fill="#e9bb63"/><path d="M-39-17v29m78-29v29" stroke="#d5b77b" stroke-width="4"/>',
+   wrath:'<path d="M0 34Q-35 17-20-7L-8-27-4-7Q7-39 16-20 35 5 0 34Z" fill="#dc7544" stroke="#783528" stroke-width="4"/><path d="M0 20Q-16 8-5-7L1-17 5-3Q17 9 0 20Z" fill="#f4d27b"/><path d="M-30 34h60" stroke="#b5a18a" stroke-width="5"/>',
+   sloth:'<path d="M-22-31h44v8h-44zM-22 27h44v8h-44z" fill="#c5a36d" stroke="#65472d" stroke-width="3"/><path d="M-17-20L17 20M17-20L-17 20" stroke="#d6bd8a" stroke-width="4"/><path d="M-13-17h26v34h-26z" fill="#7e9a9a" stroke="#334d50" stroke-width="3"/><path d="M-9-11h18M-9 11h18" stroke="#e5d5a7" stroke-width="3"/>',
+   other:'<circle r="26" fill="#d4b77e" stroke="#68482d" stroke-width="4"/><path d="M-15 0h30M0-15v30" stroke="#68482d" stroke-width="4"/>'
+  };
+  const n=items.length, cols=n===7?4:Math.min(4,n), rows=Math.ceil(n/cols), cardW=142, cardH=142, gap=12, totalW=cols*cardW+(cols-1)*gap, startX=(640-totalW)/2;
+  const top=74, gridH=rows*cardH+(rows-1)*gap, height=top+gridH+20;
+  const cards=items.map((it,i)=>{
+   const row=Math.floor(i/cols),col=i%cols;
+   const rowCount=Math.min(cols,n-row*cols), rowWidth=rowCount*cardW+(rowCount-1)*gap;
+   const x=(640-rowWidth)/2+col*(cardW+gap), y=top+row*(cardH+gap);
+   const symbol=String(it.symbol||'other').toLowerCase();
+   const icon=symbols[symbol]||symbols.other;
+   const label=esc(String(it.label||'핵심 항목').slice(0,20));
+   const desc=esc(String(it.description||'').slice(0,56));
+   return '<g transform="translate('+x+' '+y+')"><rect x="0" y="0" width="'+cardW+'" height="'+cardH+'" rx="3" fill="#49301f" stroke="#c69b60" stroke-width="3"/><rect x="6" y="6" width="'+(cardW-12)+'" height="'+(cardH-12)+'" fill="#342219" stroke="#795535" stroke-width="2"/><path d="M10 20h12M120 20h12M10 122h12M120 122h12" stroke="#e1bd7c" stroke-width="3"/><g transform="translate(71 51)">'+icon+'</g><text x="71" y="104" text-anchor="middle" fill="#f4d59c" font-size="15" font-weight="bold">'+label+'</text><text x="71" y="122" text-anchor="middle" fill="#d4b68b" font-size="9">'+desc+'</text><rect x="12" y="132" width="5" height="4" fill="#d9b777"/><rect x="125" y="132" width="5" height="4" fill="#d9b777"/></g>';
+  }).join('');
+  return '<div class="faith-illustration concept-illustration"><div class="faith-illustration-title">✦ '+title+'</div><svg viewBox="0 0 640 '+height+'" role="img" aria-label="'+title+'"><defs><pattern id="faithStone" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#261912"/><rect width="8" height="3" fill="#3c291d"/><rect x="8" y="9" width="7" height="3" fill="#332219"/></pattern></defs><rect width="640" height="'+height+'" fill="url(#faithStone)"/><rect x="8" y="8" width="624" height="'+(height-16)+'" fill="none" stroke="#9b7044" stroke-width="4"/><path d="M20 57H620" stroke="#80603d" stroke-width="2"/>'+cards+'</svg><div class="faith-illustration-caption">'+caption+'</div></div>';
+ }
+ const kind=['scroll','light','path','three','storm','covenant','cross','generic'].includes(data.type)?data.type:'generic';
  const palettes={scroll:['#e8c98e','#81552f','#382417'],light:['#f3d58d','#d5a84e','#3a271a'],path:['#d7b77d','#718b60','#39271b'],three:['#f0d291','#b88a4f','#372519'],storm:['#91a9b1','#e2c27f','#2b2930'],covenant:['#e7c58b','#9b7445','#352317'],cross:['#e6c78f','#a77848','#302017'],generic:['#e4c58c','#a77b4c','#342319']}[kind];
- let art='';
- if(kind==='light')art='<circle cx="160" cy="68" r="28" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="5"/><path d="M160 8v18M160 110v18M100 68h18M202 68h18M118 26l13 13M189 97l13 13M202 26l-13 13M131 97l-13 13" stroke="'+palettes[0]+'" stroke-width="5"/><path d="M42 150h236" stroke="'+palettes[1]+'" stroke-width="8"/><path d="M82 142l78-54 78 54" fill="none" stroke="'+palettes[0]+'" stroke-width="7"/>';
- else if(kind==='path')art='<path d="M18 150h284" stroke="'+palettes[1]+'" stroke-width="8"/><path d="M45 145L125 92l36 20 80-62 38 24" fill="none" stroke="'+palettes[0]+'" stroke-width="9" stroke-dasharray="12 7"/><circle cx="45" cy="145" r="9" fill="'+palettes[0]+'"/><circle cx="279" cy="74" r="12" fill="'+palettes[0]+'"/>';
- else if(kind==='three')art='<circle cx="160" cy="52" r="26" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="4"/><circle cx="94" cy="130" r="26" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="4"/><circle cx="226" cy="130" r="26" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="4"/><path d="M145 77L110 106M175 77l35 29M120 130h80" stroke="'+palettes[1]+'" stroke-width="5"/>';
- else if(kind==='storm')art='<path d="M0 115q35-20 70 0t70 0 70 0 90 0v65H0z" fill="'+palettes[1]+'"/><path d="M40 80q20-30 50-10 25-30 50 0 25-15 40 10" fill="none" stroke="'+palettes[0]+'" stroke-width="10"/><path d="M155 75l-22 38h22l-12 30 38-48h-23l12-20" fill="'+palettes[0]+'"/><path d="M75 137l42-28 42 28z" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="4"/>';
- else if(kind==='cross')art='<path d="M145 35h30v42h38v28h-38v52h-30v-52h-38V77h38z" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="5"/><path d="M38 155h244" stroke="'+palettes[1]+'" stroke-width="7"/>';
- else if(kind==='covenant'||kind==='scroll')art='<path d="M80 35q-20 0-20 18v92q0 18 20 18h160q20 0 20-18V53q0-18-20-18z" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="7"/><path d="M93 61h134M93 83h134M93 105h104M93 127h118" stroke="'+palettes[1]+'" stroke-width="6"/><path d="M68 48q-18 0-18 18v70q0 18 18 18M252 48q18 0 18 18v70q0 18-18 18" fill="none" stroke="'+palettes[0]+'" stroke-width="8"/>';
- else art='<rect x="105" y="35" width="110" height="105" fill="'+palettes[0]+'" stroke="'+palettes[1]+'" stroke-width="7"/><path d="M126 62h68M126 84h68M126 106h48" stroke="'+palettes[1]+'" stroke-width="6"/><path d="M40 155h240" stroke="'+palettes[1]+'" stroke-width="7"/>';
- const labelMarkup=labels.map((x,i)=>'<text x="'+(80+i*80)+'" y="176" class="faith-illustration-label">'+esc(x)+'</text>').join('');
- return '<div class="faith-illustration"><div class="faith-illustration-title">✦ '+title+'</div><svg viewBox="0 0 320 190" role="img" aria-label="'+title+'"><rect width="320" height="190" fill="'+palettes[2]+'"/><path d="M8 8h304v174H8z" fill="none" stroke="'+palettes[1]+'" stroke-width="4"/>'+art+labelMarkup+'</svg><div class="faith-illustration-caption">'+caption+'</div></div>';
+ const scene=String(data.scene||'');
+ const night=/밤|새벽|어둠|비|폭풍|night|dark|rain|storm/.test(scene);
+ const sky=night?'#202b3b':'#8e9a88',ground=night?'#33413b':'#697b56';
+ let art='<rect x="0" y="0" width="640" height="400" fill="'+sky+'"/><circle cx="520" cy="78" r="34" fill="'+(night?'#e7d9b0':'#e8c77f')+'"/><path d="M0 220L120 125 215 210 340 105 470 215 560 145 640 215V400H0Z" fill="#4b5146"/><path d="M0 258L140 185 245 260 390 170 520 250 640 190V400H0Z" fill="#68765d"/><path d="M0 305Q150 270 300 312T640 294V400H0Z" fill="'+ground+'"/>';
+ for(let i=0;i<24;i++){const x=(i*83+31)%620,y=245+(i*37)%135;art+='<rect x="'+x+'" y="'+y+'" width="7" height="5" fill="'+(i%2?'#a28b62':'#34473a')+'"/>'}
+ if(/창문|창가|방 안|실내|집|기도|기다리|prayer|window|room/.test(scene)){
+  art+='<g transform="translate(38 68)"><rect width="112" height="145" fill="#63452f" stroke="#2b1b12" stroke-width="8"/><rect x="12" y="12" width="88" height="121" fill="#27384a"/><path d="M56 12v121M12 73h88" stroke="#bd9561" stroke-width="8"/><path d="M20 30l-8 18m39-30-10 22m47-9-10 20" stroke="#a8c5c8" stroke-width="3"/></g>';
+ }
+ if(/사람|인물|아이|여인|남자|여자|기도|기다리|홀로|외로|두려|불안|지친|걷는|돌아오|human|person|prayer|waiting/.test(scene)){
+  art+='<g transform="translate(315 100)"><ellipse cx="0" cy="244" rx="68" ry="14" fill="#18221e" opacity=".7"/><path d="M-35 100L-62 140-75 210-52 220-26 163-32 245H35L27 163 54 220 77 207 58 138 31 100Z" fill="#68452f" stroke="#302017" stroke-width="7"/><path d="M-27 106L0 124 26 106 36 241H-37Z" fill="#bd9568" stroke="#65452e" stroke-width="5"/><path d="M-15 125L0 143 15 125 20 240H-20Z" fill="#ead5ad"/><path d="M-38 138l-22 65m98-65 23 65" stroke="#bd9568" stroke-width="18" stroke-linecap="square"/><path d="M-59 202l-7 16 18 8 9-17m89-7 7 16-18 8-9-17" fill="#d9b58a" stroke="#65452e" stroke-width="4"/><path d="M-31 72Q-31 24 0 24Q34 24 34 72L27 112Q0 133-27 111Z" fill="#d8ad80" stroke="#754d34" stroke-width="5"/><path d="M-34 75Q-43 29-9 13Q28 1 41 43L35 79 18 50 0 43-20 59-29 86Z" fill="#493126" stroke="#241710" stroke-width="6"/><path d="M-17 81h5m24 0h5" stroke="#38251c" stroke-width="5"/><path d="M-7 98q8 5 16 0" fill="none" stroke="#986747" stroke-width="3"/><path d="M-27 117L0 137 27 117" fill="none" stroke="#f0d9ad" stroke-width="5"/><path d="M-22 151l-7 70m50-70 8 70M0 143v94" stroke="#f0d7aa" stroke-width="3" opacity=".7"/></g>';
+ }
+ art+='<path d="M0 376H640" stroke="#b59a6b" stroke-width="5" opacity=".7"/><path d="M20 386h600" stroke="#26362e" stroke-width="9"/>';
+ return '<div class="faith-illustration"><div class="faith-illustration-title">✦ '+title+'</div><svg viewBox="0 0 640 400" role="img" aria-label="'+title+'"><defs><pattern id="faithPixel" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="transparent"/><rect width="3" height="3" fill="#ffffff" opacity=".035"/></pattern></defs>'+art+'<rect width="640" height="400" fill="url(#faithPixel)"/><rect x="7" y="7" width="626" height="386" fill="none" stroke="'+palettes[1]+'" stroke-width="5"/></svg><div class="faith-illustration-caption">'+caption+'</div></div>';
 }
 let history=[],chatBusy=false,chatError='',lastFailedQuestion='',chatConversations=[],activeChatId=null,chatHistoryVisible=false;
 function chatTitle(messages){
