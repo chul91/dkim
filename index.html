@@ -175,6 +175,16 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 #chat .concept-illustration svg{display:block;width:100%;height:auto;image-rendering:pixelated;shape-rendering:crispEdges}
 #chat .concept-illustration .faith-illustration-title{font-size:15px;letter-spacing:.03em;margin:0 0 9px}
 #chat .concept-illustration .faith-illustration-caption{margin-top:8px;line-height:1.55}
+
+/* HIGH-DETAIL CONCEPT PIXEL INFOGRAPHICS */
+#chat .faith-illustration.concept-illustration{width:100%;max-width:680px;margin:18px 0 8px;padding:12px;background:linear-gradient(180deg,#2b1b13,#1b120e);border:3px solid #b18451;box-shadow:inset 0 0 0 3px #120b08,5px 5px 0 #0d0806}
+#chat .faith-illustration.concept-illustration .faith-illustration-title{font-size:18px;line-height:1.5;margin:2px 0 12px;color:#ffe0a7;text-shadow:2px 2px #4b2c18}
+#chat .faith-illustration.concept-illustration svg{display:block;width:100%;height:auto;max-height:none;image-rendering:pixelated;shape-rendering:crispEdges}
+#chat .faith-illustration.concept-illustration .faith-illustration-caption{font-size:14px;line-height:1.6;margin-top:10px}
+#chat .faith-illustration:not(.concept-illustration) svg{max-height:none}
+#chat .faith-answer-paragraph{margin:0 0 13px;line-height:1.78}
+#chat .faith-answer-paragraph:last-child{margin-bottom:0}
+@media(min-width:900px){#chat .faith-illustration.concept-illustration{max-width:760px;padding:16px}#chat .faith-illustration.concept-illustration .faith-illustration-title{font-size:20px}}
 </style></head>
 <body><div id="loginGate" class="login-gate"><div class="login-card"><div class="login-book">✦</div><h1>MY FAITH</h1><p>나만의 신앙생활 서재에 오신 것을 환영합니다.<br>등록된 아이디를 입력해 주세요.</p><input id="loginId" class="field" maxlength="24" autocomplete="username" placeholder="아이디 입력" style="text-align:center"><button class="action" onclick="loginById()">입장하기</button><div id="loginError" class="login-error"></div><p style="font-size:10px;margin-top:12px">등록된 사용자만 이용할 수 있습니다.</p></div></div><main class="shell" id="appShell" style="display:none">
 <header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">LOG OUT ↗</button></header>
@@ -602,6 +612,8 @@ const C={y:'#f3d26b',w:'#fff1d2',b:'#8a5a31',r:'#d9604c',g:'#79a35a',u:'#4f86ad'
 function art(q,a,data){
  const d=data&&typeof data==='object'?data:null;
  if(!d)return '';
+ // Concept questions must use the infographic renderer, not the generic narrative scene.
+ if(d.layout==='concept_grid'&&Array.isArray(d.items)&&d.items.length)return renderFaithIllustration(d);
  const kind=['scroll','light','path','three','storm','covenant','cross','generic'].includes(d.type)?d.type:'generic';
  const title=esc(String(d.title||'답변의 핵심 장면').slice(0,70));
  const caption=esc(String(d.caption||'').slice(0,180));
