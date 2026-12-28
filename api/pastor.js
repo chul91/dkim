@@ -45,7 +45,7 @@ layout은 질문의 성격에 따라 반드시 적절히 선택하세요.
 - concept_grid: 여러 항목을 열거하거나 설명하는 질문(예: 7대 죄악, 성령의 열매, 십계명, 예수님의 비유 종류, 신앙의 단계, 비교·분류·체크리스트). 이 경우 items를 빠짐없이 구성하세요. 각 item은 서로 다른 상징과 장면으로 구별되며, description은 그림 제작 지시처럼 구체적이어야 합니다. 단순히 아이콘/기호를 말하지 말고 작은 픽셀 디오라마처럼 인물·사물·배경·행동을 포함하세요. 7대 죄악 질문이면 정확히 일곱 항목을 교만·탐욕·시기·분노·색욕·탐식·나태 순서로 구성하고 각 항목을 직관적으로 보여주세요.
 - scene: 위로·묵상·개인적 고민·성경 사건·하나의 중심 메시지를 묻는 질문. 질문의 본질을 한 장면으로 시각화하고, 답변 문장을 그림에 그대로 적지 마세요.
 [픽셀아트 디테일]
-scene에는 장소와 시간, 전경·중경·후경, 인물의 위치·표정·시선·손동작·자세, 옷감·주름·머리, 사물의 재질, 빛의 방향과 그림자, 색 대비를 자세히 기술하세요. 인물은 단순 막대인간이 아니라 비례가 자연스러운 전신 캐릭터로 표현하세요. concept_grid의 각 description에도 배경 소품, 작은 인물/사물, 표정이나 동작, 색과 빛을 지정해 각 칸이 하나의 미니 장면이 되게 하세요. 반복되는 동일 인물 실루엣이나 일반적인 십자가/성경책 아이콘을 금지합니다. 모든 그림은 선명한 픽셀 경계, 여러 겹의 명암, 재질 표현, 작은 배경 디테일을 가진 정교한 레트로 게임 일러스트처럼 보여야 합니다. 단순 인사나 그림이 불필요한 사실 확인은 illustration:null.
+scene에는 장소와 시간, 전경·중경·후경, 인물의 위치·표정·시선·손동작·자세, 옷감·주름·머리, 사물의 재질, 빛의 방향과 그림자, 색 대비를 자세히 기술하세요. 인물은 단순 막대인간이 아니라 비례가 자연스러운 전신 캐릭터로 표현하세요. concept_grid의 각 description에도 배경 소품, 작은 인물/사물, 표정이나 동작, 색과 빛을 지정해 각 칸이 하나의 미니 장면이 되게 하세요. 반복되는 동일 인물 실루엣이나 일반적인 십자가/성경책 아이콘을 금지합니다. 모든 그림은 선명한 픽셀 경계, 여러 겹의 명암, 재질 표현, 작은 배경 디테일을 가진 정교한 레트로 게임 일러스트처럼 보여야 합니다. 그림은 단순 인사처럼 시각화할 내용이 거의 없는 경우에만 생략할 수 있습니다. 어원·정의·성경 지식·개념 설명처럼 사실을 묻는 질문도 해당 개념의 유래나 구조를 보여주는 장면을 반드시 만드세요.
 사용자를 따뜻하게 "어린양"이라고 부르되 반복하지 마세요. 성경 문맥과 정통 기독교 신앙에 충실하고 구절을 지어내지 마세요. 하나님·예수님·성령의 음성이라고 사칭하거나 하나님의 뜻을 직접 안다고 주장하지 마세요. 정죄하거나 죄책감으로 몰지 말고 은혜와 소망을 전하세요. 위기 상황에서는 실제 사람과 전문기관의 도움을 권하세요.`
         }]
       },
@@ -60,7 +60,7 @@ scene에는 장소와 시간, 전경·중경·후경, 인물의 위치·표정·
             answer: { type: "STRING" },
             illustration: {
               type: "OBJECT",
-              nullable: true,
+              nullable: false,
               properties: {
                 type: { type: "STRING", enum: ["scroll", "light", "path", "three", "storm", "covenant", "cross", "generic"] },
                 layout: { type: "STRING", enum: ["scene", "concept_grid"] },
@@ -70,7 +70,7 @@ scene에는 장소와 시간, 전경·중경·후경, 인물의 위치·표정·
                 scene: { type: "STRING" },
                 labels: { type: "ARRAY", items: { type: "STRING" } }
               },
-              required: ["type", "title", "caption", "labels", "scene"]
+              required: ["type", "layout", "title", "caption", "labels", "scene", "items"]
             }
           },
           required: ["answer", "illustration"]
@@ -148,6 +148,20 @@ scene에는 장소와 시간, 전경·중경·후경, 인물의 위치·표정·
       };
     }
     const latestQuestion = safe[safe.length - 1]?.parts?.[0]?.text || "";
+    // Do not silently omit the visual: create a scene tied to the latest question.
+    if (!illustration) {
+      const q = latestQuestion;
+      const isWordOrigin = /어원|유래|뜻|의미|단어|언어/.test(q);
+      const type = isWordOrigin ? "scroll" : /기도|예배|찬양/.test(q) ? "light" : /용서|화해|관계|사랑/.test(q) ? "covenant" : /죄|유혹|시험|분노|욕심/.test(q) ? "storm" : /길|진로|선택|결정|미래/.test(q) ? "path" : /예수|십자가|구원|복음/.test(q) ? "cross" : "generic";
+      illustration = {
+        type, layout: "scene", items: [], title: q.slice(0, 38) || "질문의 핵심",
+        caption: "질문의 핵심 개념을 장면으로 살펴봅니다.",
+        scene: isWordOrigin
+          ? "오래된 서재의 나무 책상 위에 펼쳐진 낡은 사전과 손으로 쓴 두루마리, 단어의 뿌리에서 현재의 뜻으로 이어지는 여러 시대의 글자 흔적, 창문으로 들어오는 따뜻한 빛, 종이 섬유와 잉크 자국까지 보이는 장면."
+          : "질문의 핵심 상황을 직접 보여주는 구체적인 장소와 행동. 전경·중경·후경을 분리하고 필요한 인물은 자연스러운 인체 비율의 전신으로 표현하며 얼굴 표정, 손가락, 옷 주름, 머리카락, 사물 재질, 빛과 그림자를 세밀하게 묘사. 질문과 관계없는 장식적 상징은 넣지 말 것: " + q,
+        labels: []
+      };
+    }
     if (illustration && /7\s*대\s*죄악|일곱\s*가지\s*죄|칠대죄/i.test(latestQuestion)) {
       illustration.layout = "concept_grid";
       if (!illustration.items?.length) {
