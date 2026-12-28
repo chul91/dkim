@@ -54,7 +54,7 @@ export default async function handler(req, res) {
             caption: String(m.illustration.caption || "").slice(0, 150),
             scene: String(m.illustration.scene || "").slice(0, 1200),
             labels: Array.isArray(m.illustration.labels) ? m.illustration.labels.slice(0, 8).map(x => String(x).slice(0, 24)) : [],
-            items: Array.isArray(m.illustration.items) ? m.illustration.items.slice(0, 8).map(item => ({
+            items: Array.isArray(m.illustration.items) ? m.illustration.items.slice(0, 12).map(item => ({
               label: String(item?.label || "").slice(0, 24),
               symbol: String(item?.symbol || "other").slice(0, 24),
               description: String(item?.description || "").slice(0, 300)
