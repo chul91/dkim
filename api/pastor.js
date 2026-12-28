@@ -140,12 +140,27 @@ scene에는 장소와 시간, 전경·중경·후경, 인물의 위치·표정·
       illustration = {
         type: allowed.includes(illustration.type) ? illustration.type : "generic",
         layout: illustration.layout === "concept_grid" ? "concept_grid" : "scene",
-        items: Array.isArray(illustration.items) ? illustration.items.slice(0, 8).map(item => ({ label: String(item.label || "").slice(0, 24), symbol: String(item.symbol || "other").slice(0, 24), description: String(item.description || "").slice(0, 100) })) : [],
+        items: Array.isArray(illustration.items) ? illustration.items.slice(0, 8).map(item => ({ label: String(item.label || "").slice(0, 24), symbol: String(item.symbol || "other").slice(0, 24), description: String(item.description || "").slice(0, 220) })) : [],
         title: String(illustration.title || "한눈에 이해하기").slice(0, 70),
         caption: String(illustration.caption || "").slice(0, 150),
         scene: String(illustration.scene || illustration.caption || illustration.title || "").slice(0, 500),
         labels: Array.isArray(illustration.labels) ? illustration.labels.slice(0, 3).map(x => String(x).slice(0, 18)) : []
       };
+    }
+    const latestQuestion = safe[safe.length - 1]?.parts?.[0]?.text || "";
+    if (illustration && /7\s*대\s*죄악|일곱\s*가지\s*죄|칠대죄/i.test(latestQuestion)) {
+      illustration.layout = "concept_grid";
+      if (!illustration.items?.length) {
+        illustration.items = [
+          { label: "교만", symbol: "pride", description: "높은 단 위에 올라 자신을 남보다 높이는 왕관 쓴 인물, 아래에는 작아 보이는 빈 의자와 외면당한 이웃." },
+          { label: "탐욕", symbol: "greed", description: "금화와 보석이 넘치는 상자를 두 팔로 끌어안고 더 움켜쥐려는 인물, 주변에는 메마른 땅." },
+          { label: "시기", symbol: "envy", description: "담장 너머 다른 이의 밝은 선물을 바라보며 얼굴을 찡그리는 인물, 자기 손의 작은 꽃은 시들어 있음." },
+          { label: "분노", symbol: "wrath", description: "붉은 불길 사이에서 주먹을 꽉 쥔 인물, 발치에는 깨진 항아리와 금 간 탁자." },
+          { label: "색욕", symbol: "lust", description: "아름다운 장식과 유혹적인 빛을 좇아 손을 뻗는 인물, 뒤편의 장미 덩굴이 손목을 감싸는 은유." },
+          { label: "탐식", symbol: "gluttony", description: "음식이 가득 쌓인 긴 식탁 앞에서 접시를 더 끌어당기는 인물, 비워진 주변 의자." },
+          { label: "나태", symbol: "sloth", description: "해가 높이 떠 있는데도 담요 속에 누워 모래시계가 다 떨어지는 것을 외면하는 인물, 옆에는 펼쳐지지 않은 책." }
+        ];
+      }
     }
     if (!answer) {
       return res.status(502).json({ error: "Gemini가 답변을 보내지 않았어요. 질문을 조금 바꿔 다시 시도해 주세요." });
