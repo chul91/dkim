@@ -627,9 +627,15 @@ const S=[
 ];
 const C={y:'#f3d26b',w:'#fff1d2',b:'#8a5a31',r:'#d9604c',g:'#79a35a',u:'#4f86ad'};
 function art(q,a,data){
- const d=data&&typeof data==='object'?data:null;
- if(!d)return '';
- // Concept questions must use the infographic renderer, not the generic narrative scene.
+ const question=String(q||'').trim();
+ const supplied=data&&typeof data==='object'?data:null;
+ const d=supplied||{
+  type:/어원|유래|뜻|의미|단어|언어/.test(question)?'scroll':/기도|예배|찬양/.test(question)?'light':/용서|화해|관계|사랑/.test(question)?'covenant':/죄|유혹|시험|분노|욕심/.test(question)?'storm':/길|진로|선택|결정|미래/.test(question)?'path':/예수|십자가|구원|복음/.test(question)?'cross':'generic',
+  layout:'scene',items:[],title:question.slice(0,38)||'질문의 핵심',caption:'질문의 핵심을 장면으로 살펴봅니다.',
+  scene:'사용자의 질문을 직접 시각화하는 장면: '+question+'. 질문과 무관한 상징은 피하고, 장소·인물·행동·표정·사물·빛을 구체적으로 구성할 것.',
+  labels:[]
+ };
+ // Use one renderer for both narrative scenes and concept infographics.
  return renderFaithIllustration(d);
  const kind=['scroll','light','path','three','storm','covenant','cross','generic'].includes(d.type)?d.type:'generic';
  const title=esc(String(d.title||'답변의 핵심 장면').slice(0,70));
@@ -729,7 +735,7 @@ function art(q,a,data){
  if(labels.length)z+='<div class="faith-illustration-caption">'+labels.map(x=>'<span style="display:inline-block;margin:3px 5px 0 0;padding:2px 6px;border:1px solid #8b6842">'+esc(String(x).slice(0,18))+'</span>').join('')+'</div>';
  return '<div class="faith-illustration">'+z+'</div>';
 }
-renderFaithIllustration=()=>'';
+// Keep the real illustration renderer available; never replace it with an empty stub.
 const oldChat=renderChat;
 renderChat=()=>{
  oldChat();
