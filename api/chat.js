@@ -52,7 +52,7 @@ export default async function handler(req, res) {
             layout: m.illustration.layout === "concept_grid" ? "concept_grid" : "scene",
             title: String(m.illustration.title || "").slice(0, 70),
             ...(typeof m.illustration.imagePath === "string" && /^faith-illustrations\/[A-Za-z0-9_-]+\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[A-Za-z0-9_-]+\.jpg$/.test(m.illustration.imagePath) ? { imagePath: m.illustration.imagePath } : {}),
-            ...(Number.isInteger(m.illustration.remaining) ? { remaining: Math.max(0, Math.min(5, m.illustration.remaining)) } : {}),
+            ...(Number.isInteger(m.illustration.remaining) ? { remaining: Math.max(0, Math.min(150, m.illustration.remaining)) } : {}),
             ...(m.illustration.limitReached ? { limitReached: true } : {}),
             ...(m.illustration.imageUnavailable ? { imageUnavailable: true } : {}),
             caption: String(m.illustration.caption || "").slice(0, 150),
