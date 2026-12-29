@@ -30,14 +30,20 @@ async function writeJson(path, value) {
   });
 }
 function buildPrompt(data) {
-  const imagePrompt = String(data?.imagePrompt || data?.scene || data?.caption || data?.title || "").slice(0, 1800);
+  const imagePrompt = String(data?.imagePrompt || data?.scene || data?.caption || data?.title || "")
+    .replace(/\\s+/g, " ").trim();
   const items = Array.isArray(data?.items) ? data.items.slice(0, 9) : [];
-  const fixedStyle = "Create one polished wide hand-drawn 2D storybook illustration. Use the same permanent MY FAITH art direction on every request: soft gouache and watercolor on subtly textured paper, consistent clean dark-brown outlines, identical natural face proportions, identical line weight, softly layered painterly color, warm earthy palette, gentle natural daylight, believable anatomy, clear focal subjects and a carefully painted background. Preserve this exact visual identity across all images; change only the scene content. No pixel art, no visible pixel grid, no 3D, no photorealism, no anime, no mixed media, no style changes. Never draw text, letters, Korean characters, English words, numbers, labels, signs, captions, speech bubbles, logos or watermark. Fill the canvas with the illustration; no blank color bands, frames or padding.";
+  const fixedStyle = "One cohesive wide 2D storybook illustration, hand-painted soft gouache and watercolor on subtly textured paper. Consistent MY FAITH style: warm earthy colors, clean dark-brown outlines, gentle daylight, natural anatomy and expressive faces. Keep this exact style in every image. No pixel art, 3D, photorealism, anime, text, letters, numbers, labels, speech bubbles, logos, watermarks, borders or blank bands. Fill the canvas.";
+  const sceneBrief = imagePrompt.slice(0, 1120);
   if (data?.layout === "concept_grid" && items.length) {
-    const grid = "Create exactly " + items.length + " distinct complete illustrated scenes in a balanced grid. Every cell must show its own unique action and recognizable objects matching the corresponding numbered scene in the English visual brief. Keep all cells fully visible, do not omit, merge, duplicate or replace any scene. No words or labels inside the artwork.";
-    return (fixedStyle + " " + grid + " English visual brief for all scenes: " + imagePrompt).slice(0, 3800);
+    const sceneList = items.map((item, i) =>
+      (i + 1) + ". " + String(item?.label || "") + ": " + String(item?.description || item?.symbol || "")
+    ).join("; ").slice(0, 650);
+    const gridRule = " Show exactly " + items.length + " distinct, large, complete scenes in a clear balanced grid. Each scene must depict its own action and objects; do not omit, merge or duplicate scenes. Scene details: ";
+    return (fixedStyle + gridRule + sceneList + " Overall context: " + sceneBrief).slice(0, 2000);
   }
-  return (fixedStyle + " Depict this exact scene with clear, large subjects. Follow the visual brief literally. If two subjects are compared, use only two large side-by-side scenes, never a grid or many small panels. Keep the composition simple and immediately readable: " + imagePrompt + " No extra decorative scenes or unrelated objects.").slice(0, 3800);
+  const composition = " Depict this exact scene literally with large, clear subjects and a recognizable setting. For two compared people, show only two large side-by-side scenes, not many panels. No unrelated decorative elements. Scene: ";
+  return (fixedStyle + composition + sceneBrief).slice(0, 2000);
 }
 
 export default async function handler(req, res) {
@@ -90,7 +96,7 @@ export default async function handler(req, res) {
       {
         method: "POST",
         headers: { Authorization: "Bearer " + apiToken, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, steps: 4, width: 1024, height: 768 })
+        body: JSON.stringify({ prompt, steps: 4 })
       }
     );
     const data = await response.json().catch(() => ({}));
