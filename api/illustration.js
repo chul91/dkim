@@ -81,7 +81,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ limitReached: true, remaining: 0, resetAt: "매일 오전 9:00 (한국 시간)" });
   }
 
-  // Reserve one of the five daily slots before making the external request.
+  // Reserve one of the shared daily image slots before making the external request.
   await writeJson(path, { date, count: used + 1 });
   try {
     const prompt = buildPrompt(req.body?.illustration || {});
