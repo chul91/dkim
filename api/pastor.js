@@ -103,21 +103,21 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
 
     // 3.8 Flash may return 503 during demand spikes. Fall back to 3.5 Flash,
     // then retry only transient failures with bounded exponential backoff.
-    let result = await requestModel(model, 9000);
+    let result = await requestModel(model, 7000);
     const transient = r => r.timedOut || [408, 429, 500, 502, 503, 504].includes(r.response?.status);
     if (transient(result) && model !== "gemini-3.5-flash") {
       console.warn("Primary Gemini model unavailable; switching to fallback", {
         model, status: result.response?.status, timedOut: result.timedOut
       });
       await sleep(700);
-      result = await requestModel("gemini-3.5-flash", 9000);
+      result = await requestModel("gemini-3.5-flash", 7000);
     }
     for (let attempt = 0; transient(result) && attempt < 1; attempt++) {
       console.warn("Retrying transient Gemini failure", {
         model: result.modelName, status: result.response?.status, timedOut: result.timedOut, attempt: attempt + 1
       });
       await sleep(1400);
-      result = await requestModel(result.modelName, 9000);
+      result = await requestModel(result.modelName, 7000);
     }
     if (result.timedOut) {
       return res.status(504).json({
