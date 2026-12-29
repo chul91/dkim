@@ -297,7 +297,7 @@ function renderFaithIllustration(data){
  if(!data||typeof data!=='object')return '';
  const title=esc(String(data.title||'한눈에 이해하기').slice(0,70));
  const caption=esc(String(data.caption||'질문의 핵심을 그림으로 정리했어요.').slice(0,180));
- const imageNote=data.limitReached?'오늘의 무료 이미지 5장을 모두 사용했어요. 내일 다시 이용해 주세요.':data.imageUnavailable?'AI 그림을 만들지 못했어요. 말씀과 답변은 정상적으로 제공됩니다.':(Number.isInteger(data.remaining)?'오늘 남은 무료 이미지: '+data.remaining+'장':'');
+ const imageNote=data.limitReached?'오늘의 무료 이미지 생성 한도에 도달했어요. 매일 오전 9시(한국 시간)에 초기화돼요.':data.imageUnavailable?'AI 그림을 만들지 못했어요. 말씀과 답변은 정상적으로 제공됩니다.':(Number.isInteger(data.remaining)?'오늘 남은 무료 이미지: '+data.remaining+'장':'');
  if(data.imagePath){
   const path=esc(String(data.imagePath));
   return '<div class="faith-illustration"><div class="faith-illustration-title">✦ '+title+'</div><img class="faith-ai-image" data-faith-image-path="'+path+'" alt="'+title+'"/><div class="faith-illustration-caption">'+caption+'</div>'+(imageNote?'<div class="faith-image-note">'+esc(imageNote)+'</div>':'')+'</div>';
