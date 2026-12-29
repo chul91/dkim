@@ -2,19 +2,19 @@ import { get, put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
 import { verifyUser } from "./_session.js";
 
-const DAILY_LIMIT = 5;
+// Cloudflare Free provides 10,000 shared Neurons/day. At ~57.6 Neurons per 1024x768, 4-step FLUX image, 150/day reserves a safety margin.
+const DAILY_LIMIT = 150;
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
-function kstDate() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
-  }).format(new Date());
+function utcDate() {
+  return new Date().toISOString().slice(0, 10);
 }
 function userKey(userId) {
   return Buffer.from(userId).toString("base64url");
 }
 function usagePath(user, date) {
-  return "faith-illustrations/usage/" + user + "/" + date + ".json";
+  // One site-wide counter protects the Cloudflare account's shared free Neuron pool.
+  return "faith-illustrations/usage/global/" + date + ".json";
 }
 async function readJson(path) {
   try {
@@ -73,12 +73,12 @@ export default async function handler(req, res) {
     return res.status(200).json({ imageUnavailable: true, reason: "not_configured" });
   }
 
-  const date = kstDate();
+  const date = utcDate();
   const path = usagePath(user, date);
   let usage = await readJson(path);
   let used = Math.max(0, Number(usage.count) || 0);
   if (used >= DAILY_LIMIT) {
-    return res.status(200).json({ limitReached: true, remaining: 0, resetAt: "내일 00:00 (한국 시간)" });
+    return res.status(200).json({ limitReached: true, remaining: 0, resetAt: "매일 오전 9:00 (한국 시간)" });
   }
 
   // Reserve one of the five daily slots before making the external request.
