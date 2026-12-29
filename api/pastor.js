@@ -29,9 +29,9 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "질문을 입력해 주세요." });
     }
 
-    const configuredModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const configuredModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
     // Migrate the retired Flash-Lite model ID automatically if it remains in Vercel env vars.
-    const model = configuredModel === "gemini-2.5-flash-lite" ? "gemini-3.5-flash-lite" : configuredModel;
+    const model = configuredModel === "gemini-2.5-flash-lite" || configuredModel === "gemini-3.5-flash-lite" ? "gemini-3.8-flash" : configuredModel;
     const payload = {
       systemInstruction: {
         parts: [{
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
 [질문의 본질과 그림의 역할]
 질문의 표면 단어뿐 아니라 답변에서 실제로 전달한 핵심 주장·이유·결론을 먼저 파악하세요. 답변을 완성한 뒤, 그 답변을 한 문장으로 압축한 '시각적 핵심 메시지'를 정하고 그림은 반드시 그 메시지를 설명해야 합니다. 단순히 질문과 같은 주제의 풍경이나 분위기만 그리는 것은 실패입니다. 그림만 보아도 답변의 핵심 관계를 짐작할 수 있어야 합니다. 예를 들어 '기도는 하나님을 조종하는 수단이 아니라 하나님과의 관계이며, 염려를 맡기고 평안을 얻는 시간'이라는 답변이면, 혼자 무릎 꿇은 사람만 그리지 말고 마음의 염려를 내려놓는 모습, 펼쳐진 말씀, 따뜻한 빛과 평안으로 이어지는 관계의 흐름을 함께 보여주세요. '용서가 무엇인가'라는 답변이면 단순히 두 사람이 서 있는 장면이 아니라 상처·용서의 선택·관계 회복이 시각적으로 드러나야 합니다. scene에는 답변의 핵심 주장과 그 주장을 보여주는 구체적 행동·사물·인물 사이의 관계를 적으세요. caption은 그림이 답변의 무엇을 요약하는지 한 문장으로 설명하세요. title도 질문 제목을 복사하지 말고 답변의 핵심 결론을 짧게 표현하세요. 정의·분류·비교·목록·단계·구성요소를 묻는 교육형 질문은 답변의 모든 핵심 항목과 차이를 한눈에 비교할 수 있도록 구성하세요.
 [답변과 성경적 근거]
-한국어로 보통 350~600자. 성경 인물·사건·역사적 배경을 묻는 질문에는 이름만 나열하지 말고, 그 인물이 누구인지(시대·가족/관계·역할), 성경에서 어떤 일을 했는지, 대표 사건 1~2개, 그 이야기의 신앙적 의미를 설명하세요. 두 명 이상의 인물을 함께 묻는 경우 각 인물을 분명히 구분하고 공통점과 차이도 설명하세요. 첫 문장에서 질문의 본질에 바로 답하세요. 2~4개의 짧은 문단으로 나누고 문단 사이 빈 줄을 정확히 한 번 넣으세요. 각 문단은 1~2문장, 한 문단에는 하나의 핵심만 담으세요. 불필요한 서론·중복·설교조를 없애세요. 신앙·삶·하나님·기도·관계·고난 등 신앙적 질문에는 답변의 핵심을 뒷받침하는 실제 성경 구절을 최소 1개, 가능하면 1~2개 언급하세요. 책 이름과 장:절을 정확히 표기하고, 그 구절이 질문에 어떤 답을 주는지 바로 설명하세요. 구절을 장식처럼 나열하지 말고 답변의 주장과 연결하세요. 정확한 문구가 확실하지 않으면 따옴표로 직접 인용하지 말고 내용을 요약하세요. 성경에 없는 문장을 성경 구절처럼 만들거나 장·절을 추측하지 마세요. 질문과 직접 관련된 구절이 불확실하면 억지로 붙이지 말고, 확인 가능한 널리 알려진 본문을 선택하세요. 예를 들어 기도의 의미와 이유에는 마태복음 6:6, 빌립보서 4:6–7, 데살로니가전서 5:17, 누가복음 11:9–10의 문맥을 고려하세요. 필요할 때만 🌿 말씀 / 💛 묵상 / 🕊️ 오늘의 한 걸음 / 📖 함께 읽을 말씀을 사용하세요. 질문이 설명을 요구하면 명료하게 설명하고, 위로가 필요하면 공감과 소망, 실천 질문에는 구체적인 한 걸음을 주세요.
+한국어로 보통 350~600자. 성경에 같은 이름의 인물이 여럿 있으면 이름 하나만 보고 한 사람으로 단정하지 마세요. 사용자가 단순히 "요셉은 누구인가?"처럼 범위를 지정하지 않고 물으면 반드시 대표적인 구약의 요셉(야곱의 아들, 이집트 총리)과 신약의 요셉(마리아의 남편, 예수님을 양육한 목수)을 모두 소개하고, 두 인물의 시대·가족 관계·역할·대표 사건을 구분하세요. 사용자가 특정 인물이나 시대를 명시한 경우에만 그 인물로 범위를 좁히세요. 성경 인물·사건·역사적 배경을 묻는 질문에는 이름만 나열하지 말고, 그 인물이 누구인지(시대·가족/관계·역할), 성경에서 어떤 일을 했는지, 대표 사건 1~2개, 그 이야기의 신앙적 의미를 설명하세요. 두 명 이상의 인물을 함께 묻는 경우 각 인물을 분명히 구분하고 공통점과 차이도 설명하세요. 첫 문장에서 질문의 본질에 바로 답하세요. 2~4개의 짧은 문단으로 나누고 문단 사이 빈 줄을 정확히 한 번 넣으세요. 각 문단은 1~2문장, 한 문단에는 하나의 핵심만 담으세요. 불필요한 서론·중복·설교조를 없애세요. 신앙·삶·하나님·기도·관계·고난 등 신앙적 질문에는 답변의 핵심을 뒷받침하는 실제 성경 구절을 최소 1개, 가능하면 1~2개 언급하세요. 책 이름과 장:절을 정확히 표기하고, 그 구절이 질문에 어떤 답을 주는지 바로 설명하세요. 구절을 장식처럼 나열하지 말고 답변의 주장과 연결하세요. 정확한 문구가 확실하지 않으면 따옴표로 직접 인용하지 말고 내용을 요약하세요. 성경에 없는 문장을 성경 구절처럼 만들거나 장·절을 추측하지 마세요. 질문과 직접 관련된 구절이 불확실하면 억지로 붙이지 말고, 확인 가능한 널리 알려진 본문을 선택하세요. 예를 들어 기도의 의미와 이유에는 마태복음 6:6, 빌립보서 4:6–7, 데살로니가전서 5:17, 누가복음 11:9–10의 문맥을 고려하세요. 필요할 때만 🌿 말씀 / 💛 묵상 / 🕊️ 오늘의 한 걸음 / 📖 함께 읽을 말씀을 사용하세요. 질문이 설명을 요구하면 명료하게 설명하고, 위로가 필요하면 공감과 소망, 실천 질문에는 구체적인 한 걸음을 주세요.
 [성경 인물 및 사건의 그림 장면 선택 — 필수]
 질문에 성경 인물 이름이 나오면 반드시 그 인물의 정체와 성경 본문에 맞는 대표 장면을 선택하세요. 인물 이름만 바꾼 일반적인 사람들, 어린이 교사, 예배 장면 등 무관한 장면을 만들지 마세요. 예: 모세라면 출애굽기 14장의 홍해가 갈라지고 이스라엘 백성이 건너는 장면 또는 출애굽기 34장의 십계명 돌판을 들고 시내산에서 내려오는 장면. 아브라함이라면 창세기 15장의 밤하늘 별을 바라보며 하나님의 약속을 받는 장면 또는 창세기 22장의 이삭을 번제로 드리려다 멈추는 장면. 다윗이라면 사무엘상 17장의 골리앗과 맞서는 장면. 질문이 인물의 생애 전반을 묻는다면 가장 대표적인 사건 하나를 골라 그 장면을 정확히 묘사하세요. 두 인물을 함께 묻는다면 한 화면을 좌우 두 장면으로 나누고 각 인물의 시대·복장·대표 사물을 명확히 구분하세요. 성경에 없는 행동이나 시대착오적인 소품을 넣지 마세요.
 [이미지 전용 영문 프롬프트]
@@ -56,8 +56,9 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
       },
       contents: safe,
       generationConfig: {
-        temperature: 0.65,
-        maxOutputTokens: 2200,
+        temperature: 0.45,
+        maxOutputTokens: 4096,
+        thinkingConfig: { thinkingLevel: "high" },
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
@@ -85,7 +86,7 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
     };
     const requestModel = async (modelName) => {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
+      const timeout = setTimeout(() => controller.abort(), 25000);
       try {
         const response = await fetch(
           "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
@@ -139,7 +140,7 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
       .trim();
     let parsed;
     try { parsed = JSON.parse(rawAnswer); } catch { parsed = { answer: rawAnswer, illustration: null }; }
-    const answer = typeof parsed.answer === "string" ? parsed.answer.trim() : rawAnswer;
+    let answer = typeof parsed.answer === "string" ? parsed.answer.trim() : rawAnswer;
     let illustration = parsed.illustration && typeof parsed.illustration === "object" ? parsed.illustration : null;
     if (illustration) {
       const allowed = ["scroll", "light", "path", "three", "storm", "covenant", "cross", "generic"];
@@ -202,7 +203,11 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
       ];
     }
     const combinedContext = latestQuestion + "\\n" + answer + "\\n" + (illustration?.title || "") + "\\n" + (illustration?.caption || "");
-    const isTwoJosephs = combinedContext.includes("구약") && combinedContext.includes("신약") && combinedContext.includes("요셉");
+    const asksAboutJoseph = /요셉/.test(latestQuestion) && !/(구약의 요셉|신약의 요셉|야곱의 아들|마리아의 남편|목수 요셉|이집트의 총리|이집트 총리)/.test(latestQuestion);
+    const isTwoJosephs = asksAboutJoseph || (combinedContext.includes("구약") && combinedContext.includes("신약") && combinedContext.includes("요셉"));
+    if (isTwoJosephs) {
+      answer = "성경에는 요셉이라는 이름을 가진 인물이 여러 명 있어요. 대표적으로 구약의 요셉과 신약의 요셉을 구분해 알아두면 좋아요.\n\n**구약의 요셉**은 야곱의 아들이에요. 형들의 시기로 이집트에 팔려 갔지만, 하나님의 도우심으로 이집트의 총리가 되었고 흉년 때 가족과 많은 사람을 살렸어요. 이 이야기는 창세기 37–50장에 나와요.\n\n**신약의 요셉**은 마리아의 남편이자 예수님을 양육한 목수예요. 천사의 말을 믿고 마리아와 아기 예수님을 보호했으며, 헤롯의 위협을 피해 가족과 함께 이집트로 피신했어요(마태복음 1–2장).\n\n두 사람은 서로 다른 시대의 인물이지만, 하나님을 신뢰하고 맡겨진 책임에 순종했다는 공통점이 있어요.";
+    }
     if (isTwoJosephs && illustration) {
       illustration.layout = "scene";
       illustration.items = [];
