@@ -34,12 +34,8 @@ function buildPrompt(data) {
   const items = Array.isArray(data?.items) ? data.items.slice(0, 9) : [];
   const fixedStyle = "Create a single polished hand-drawn 2D storybook illustration. Consistent visual identity: warm gouache and watercolor on lightly textured paper, clean dark-brown outlines, natural expressive faces, rounded simple shapes, warm earthy palette, gentle cinematic daylight, carefully composed foreground and background, complete anatomically coherent figures and clearly readable actions. Keep this exact art style for every generated image. Absolutely no pixel art, no 3D, no photorealism, no anime, no collage, no infographic layout unless explicitly requested. Do not draw any text, letters, Korean characters, English words, numbers, captions, labels, signs, speech bubbles, logos or watermark.";
   if (data?.layout === "concept_grid" && items.length) {
-    const details = items.map((item, i) =>
-      (i + 1) + ". " + String(item?.label || "concept").slice(0, 24) + ": " +
-      String(item?.description || "").slice(0, 180)
-    ).join("\n");
-    const grid = "Create exactly " + items.length + " distinct complete illustrated scenes in a balanced grid. Every cell must show its own unique action and recognizable objects matching its description. Keep all cells fully visible, do not omit, merge, duplicate or replace any scene. No words or labels inside the artwork.";
-    return (fixedStyle + " " + grid + " Overall visual brief: " + imagePrompt + "\nScene details:\n" + details).slice(0, 3800);
+    const grid = "Create exactly " + items.length + " distinct complete illustrated scenes in a balanced grid. Every cell must show its own unique action and recognizable objects matching the corresponding numbered scene in the English visual brief. Keep all cells fully visible, do not omit, merge, duplicate or replace any scene. No words or labels inside the artwork.";
+    return (fixedStyle + " " + grid + " English visual brief for all scenes: " + imagePrompt).slice(0, 3800);
   }
   return (fixedStyle + " Depict this exact biblical or educational scene, not a generic group of people: " + imagePrompt + " Show the named people, historical clothing, correct setting, specific action and meaningful objects described. Choose a clear moment that makes the event immediately recognizable.").slice(0, 3800);
 }
