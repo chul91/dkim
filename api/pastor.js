@@ -17,12 +17,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-12) : [];
+    const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-8) : [];
     const safe = messages
       .filter(m => ["user", "assistant"].includes(m?.role) && typeof m?.content === "string")
       .map(m => ({
         role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content.slice(0, 2500) }]
+        parts: [{ text: m.content.slice(0, 1800) }]
       }));
 
     if (!safe.length || safe[safe.length - 1].role !== "user") {
@@ -57,8 +57,8 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
       contents: safe,
       generationConfig: {
         temperature: 0.45,
-        maxOutputTokens: 4096,
-        thinkingConfig: { thinkingLevel: "high" },
+        maxOutputTokens: 2600,
+        thinkingConfig: { thinkingLevel: "low" },
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
@@ -86,7 +86,7 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
     };
     const requestModel = async (modelName) => {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 25000);
+      const timeout = setTimeout(() => controller.abort(), 18000);
       try {
         const response = await fetch(
           "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
@@ -101,7 +101,7 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
     };
 
     let result = await requestModel(model);
-    const shouldFallback = result.timedOut || [404, 503, 504].includes(result.response?.status);
+    const shouldFallback = [404, 503, 504].includes(result.response?.status);
     if (shouldFallback && model !== "gemini-3.5-flash-lite") {
       console.warn("Primary Gemini model unavailable or timed out; trying fallback", {
         model, status: result.response?.status, timedOut: result.timedOut
