@@ -202,7 +202,7 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
       ];
     }
     const combinedContext = latestQuestion + "\\n" + answer + "\\n" + (illustration?.title || "") + "\\n" + (illustration?.caption || "");
-    const isTwoJosephs = /구약[\\s\\S]{0,100}요셉/.test(combinedContext) && /신약[\\s\\S]{0,100}요셉/.test(combinedContext);
+    const isTwoJosephs = combinedContext.includes("구약") && combinedContext.includes("신약") && combinedContext.includes("요셉");
     if (isTwoJosephs && illustration) {
       illustration.layout = "scene";
       illustration.items = [];
