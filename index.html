@@ -254,7 +254,7 @@ function rotateDailyVerse(){
 
 function go(id){if(id==='home')rotateDailyVerse();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='goals')renderGoals();if(id==='journal'){setJournalDate();loadJournalList()}if(id==='bible'&&!books.length)loadBooks();window.scrollTo(0,0)}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
-async function api(url,opts={}){if(!sessionToken)throw Error('먼저 로그인해 주세요.');const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+sessionToken}});if(r.status===401){logout();throw Error('로그인이 만료됐어요. 다시 로그인해 주세요.')}const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'요청을 처리하지 못했어요.');return data}
+async function api(url,opts={}){if(!sessionToken)throw Error('먼저 로그인해 주세요.');const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+sessionToken}});if(r.status===401){logout();const e=Error('로그인이 만료됐어요. 다시 로그인해 주세요.');e.status=401;throw e}const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error(data.error||'요청을 처리하지 못했어요.');e.status=r.status;e.code=data.code||'';throw e}return data}
 async function loginById(){const userId=$('loginId').value.trim().toLowerCase();$('loginError').textContent='로그인 확인 중...';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'로그인할 수 없습니다.');currentUser=d.userId;sessionToken=d.token;sessionStorage.setItem('mf_user',currentUser);sessionStorage.setItem('mf_token',sessionToken);$('loginGate').style.display='none';$('appShell').style.display='block';goals=read('goals',[]);history=read('chat',[]);activeChatId=read('activeChatId',null);renderGoals();renderChat();loadChatConversations();go('home')}catch(e){$('loginError').textContent=e.message}}
 function logout(){sessionToken='';currentUser='';sessionStorage.removeItem('mf_token');sessionStorage.removeItem('mf_user');$('appShell').style.display='none';$('loginGate').style.display='flex';$('loginId').value='';$('loginError').textContent='';}
 let goals=[],currentYear=2027;$('goalYear').textContent=currentYear+'년 목표';
@@ -436,19 +436,55 @@ async function askPastor(retry=false){
  chatError='';chatBusy=true;
  const btn=$('ask');btn.disabled=true;btn.textContent='답변 중';
  renderChat();write('chat',history);write('activeChatId',activeChatId);
- await saveActiveConversation();
- const requestBody=JSON.stringify({messages:history.slice(-12)});
+ const requestBody=JSON.stringify({messages:history.slice(-8)});
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const isTransient=e=>e?.status===408||e?.status===425||e?.status===429||e?.status>=500||!e?.status||/혼잡|시간|연결|일시적|429|502|503|504|fetch|network|timeout/i.test(e?.message||'');
  try{
   let d,lastError;
-  for(let attempt=0;attempt<2;attempt++){
-   try{d=await api('/api/pastor',{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});break}
-   catch(e){lastError=e;const transient=/혼잡|시간|연결|요청을 처리|일시적|429|502|503|504|fetch/i.test(e.message||'');if(attempt===0&&transient){chatError='연결이 잠시 불안정해요. 자동으로 한 번 더 시도하고 있어요...';renderChat();await new Promise(resolve=>setTimeout(resolve,900));continue}throw e}
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    d=await api('/api/pastor',{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});
+    break;
+   }catch(e){
+    lastError=e;
+    if(attempt>=2||!isTransient(e)||e.status===401||e.status===403)throw e;
+    chatError='연결이 잠시 불안정해요. '+(attempt+2)+'번째 자동 재시도를 준비하고 있어요...';
+    renderChat();
+    await pause(attempt===0?900:1800);
+   }
   }
   if(!d)throw lastError||Error('답변을 가져오지 못했어요.');
-  const assistantMessage={role:'assistant',content:d.answer,illustration:d.illustration||null};history.push(assistantMessage);lastFailedQuestion='';chatError='';write('chat',history);await saveActiveConversation();
-  if(assistantMessage.illustration){imageGenerating=true;btn.textContent='그림 생성 중';renderChat();try{const visual=await api('/api/illustration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({illustration:assistantMessage.illustration})});assistantMessage.illustration={...assistantMessage.illustration,...visual};}catch(imageError){assistantMessage.illustration={...assistantMessage.illustration,imageUnavailable:true};console.warn('AI illustration unavailable',imageError);}finally{imageGenerating=false;}write('chat',history);await saveActiveConversation();}
- }catch(e){lastFailedQuestion=q;chatError=e.message||'서버와 연결하지 못했어요.';write('chat',history)}
- finally{chatBusy=false;imageGenerating=false;btn.disabled=false;btn.textContent='보내기';renderChat()}
+  const assistantMessage={role:'assistant',content:d.answer,illustration:d.illustration||null};
+  history.push(assistantMessage);lastFailedQuestion='';chatError='';write('chat',history);
+  const savePromise=saveActiveConversation().catch(e=>console.warn('Conversation save delayed',e));
+  if(assistantMessage.illustration){
+   imageGenerating=true;btn.textContent='그림 생성 중';renderChat();
+   let visual=null,imageError=null;
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     visual=await api('/api/illustration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({illustration:assistantMessage.illustration})});
+     if(visual?.imageUnavailable&&visual.reason==='generation_failed'&&attempt===0){
+      chatError='그림 생성이 잠시 실패해 자동으로 한 번 더 시도하고 있어요...';renderChat();await pause(1200);continue;
+     }
+     break;
+    }catch(e){
+     imageError=e;
+     if(attempt===0&&isTransient(e)){chatError='그림 연결이 불안정해 자동으로 한 번 더 시도하고 있어요...';renderChat();await pause(1200);continue;}
+     break;
+    }
+   }
+   if(visual)assistantMessage.illustration={...assistantMessage.illustration,...visual};
+   else assistantMessage.illustration={...assistantMessage.illustration,imageUnavailable:true};
+   if(imageError)console.warn('AI illustration unavailable after retry',imageError);
+   imageGenerating=false;chatError='';write('chat',history);
+  }
+  await savePromise;
+ }catch(e){
+  lastFailedQuestion=q;chatError=e.message||'서버와 연결하지 못했어요.';write('chat',history);
+  await saveActiveConversation().catch(saveError=>console.warn('Failed conversation save',saveError));
+ }finally{
+  chatBusy=false;imageGenerating=false;btn.disabled=false;btn.textContent='보내기';renderChat();
+ }
 }
 $('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askPastor()}});renderChat();
 $('loginGate').style.display='none';$('appShell').style.display='block';
