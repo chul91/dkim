@@ -204,7 +204,7 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 <section id="goals" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>2027 버킷리스트</h2><p class="sub"><span class="year-tag" id="goalYear"></span> 2027년에 이루고 싶은 일을 하나씩 적어봐요.</p><div class="card"><div class="row"><input id="goalInput" class="field" placeholder="예: 성경 일독하기"><button class="action" style="flex:0 0 72px" onclick="addGoal()">추가</button></div><div class="progress"><i id="goalProgress"></i></div><div id="goalProgressText" class="hint">목표를 기록해 보세요.</div></div><div id="goalsList"></div></section>
 <section id="journal" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>감사일기</h2><p class="sub">하루에 감사한 세 가지를 기록해요. 작은 순간도 소중한 추억이 됩니다.</p><div class="card"><label class="hint" for="journalDate">기록 날짜</label><input id="journalDate" class="field" type="date" style="margin:6px 0 12px"><div id="gratitudeFields"></div><label class="hint" for="journalPhoto">오늘을 기억할 사진 한 장</label><input id="journalPhoto" type="file" accept="image/*" class="field" style="margin-top:6px;padding:9px"><img id="photoPreview" class="photo-preview" style="display:none"><p class="hint">사진은 자동으로 크기를 줄여 비공개 서버에 저장합니다.</p><button class="action" style="width:100%;margin-top:8px" onclick="saveJournal()">오늘의 감사 저장하기</button><div id="journalStatus" class="hint" style="margin-top:9px"></div></div><div class="section-title">MY JOURNAL ARCHIVE</div><div class="row"><select id="archiveMonth" class="field" onchange="renderArchive()"></select><button class="action secondary" onclick="loadJournalList()">기록 새로고침</button></div><div id="journalArchive"></div><p class="hint">월간·연간 감사 요약은 기록이 쌓이면 추가할 수 있도록 날짜별로 정리해 보관합니다.</p></section>
 <section id="chat" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>AI 신앙 도우미</h2><p class="sub">기독교 신앙과 성경 말씀을 바탕으로, 어린양의 믿음의 여정을 함께해요.</p><div class="card hint">AI가 실제 목회자를 대신하지는 않아요. 성경 해석은 교단과 전통에 따라 다를 수 있습니다.</div><div class="chat-toolbar"><span class="hint" id="chatCount">믿음의 대화를 이어가요</span><div class="chat-toolbar-actions"><button class="action secondary" id="historyToggle" type="button" onclick="toggleChatHistory()">기록 보기</button><button class="action secondary" id="newChat" type="button" onclick="startNewChat()">＋ 새 대화</button></div></div><div id="chatHistoryPanel" class="chat-history-panel" hidden></div><div id="messages" class="messages"><div class="msg ai"><span class="who">✦ MY FAITH</span>평안해요. 오늘 마음에 담아둔 질문이 있나요?</div></div><div class="chat-composer"><textarea id="question" class="field" rows="2" placeholder="어린양, 마음속 질문을 나눠주세요..."></textarea><button id="ask" class="action" onclick="askPastor()">보내기</button></div></section>
-<section id="quiz" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>성경 퀴즈</h2><p class="sub">말씀을 가볍게 복습해 봐요.</p><div class="card"><div class="hint" id="qcount"></div><h3 id="qtext" style="font-size:17px;line-height:1.6"></h3><div id="choices"></div><div id="feedback"></div><button id="next" class="action" style="width:100%;margin-top:12px;display:none" onclick="nextQuestion()">다음 문제</button></div></section>
+<section id="quiz" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>성경 퀴즈</h2><p class="sub">한 문제씩 풀고, 정답의 성경적 근거까지 확인해요.</p><div id="quizIntro" class="card"><p class="hint">현재 기본 문제 10개 · 구약과 신약의 주요 인물과 사건</p><p class="hint">한 문제를 선택하면 정답과 해설을 확인한 뒤 다음 문제로 넘어갑니다.</p><button class="action" style="width:100%" onclick="beginBibleQuiz()">퀴즈 시작하기</button></div><div id="quizSession" hidden><div class="progress"><i id="quizProgress"></i></div><div class="hint" id="qcategory"></div><div class="card"><div class="hint" id="qcount"></div><h3 id="qtext" style="font-size:19px;line-height:1.65"></h3><div id="choices"></div><div id="feedback"></div><button id="next" class="action" style="width:100%;margin-top:12px;display:none" onclick="nextQuestion()">다음 문제 풀기!</button></div></div></section>
 </main>
 <nav class="bottom"><button class="nav active" data-page="home" onclick="go('home')"><span class="nav-pixel">◆</span>홈</button><button class="nav" data-page="bible" onclick="go('bible')"><span class="nav-pixel">▤</span>성경</button><button class="nav" data-page="goals" onclick="go('goals')"><span class="nav-pixel">▣</span>목표</button><button class="nav" data-page="journal" onclick="go('journal')"><span class="nav-pixel">✦</span>감사</button><button class="nav" data-page="chat" onclick="go('chat')"><span class="nav-pixel">▤</span>AI</button></nav><div id="toast" class="toast"></div>
 <script>
@@ -512,26 +512,30 @@ const quiz=[
 {q:'사자 굴에 던져졌지만 하나님께 보호받은 사람은?',a:['다니엘','요셉','여호수아'],c:0,e:'다니엘 6장 — 하나님은 사자들의 입을 막으셔서 다니엘을 지켜 주셨어요.'},
 {q:'이스라엘 백성이 홍해를 건널 때 하나님께서 사용하신 지도자는?',a:['여호수아','모세','기드온'],c:1,e:'출애굽기 14장 — 하나님은 모세를 통해 홍해를 가르시고 백성이 건너게 하셨어요.'}
 ];
-let qi=0,score=0,answered=false;
+let qi=0,score=0,answered=false,quizStarted=false;
+function beginBibleQuiz(){qi=0;score=0;quizStarted=true;$('quizIntro').hidden=true;$('quizSession').hidden=false;showQ()}
 function showQ(){
  answered=false;let q=quiz[qi];
- $('qcount').textContent='QUESTION '+(qi+1)+' / '+quiz.length+' · 정답 '+score+'개';
+ $('qcount').textContent='문제 '+(qi+1)+' / '+quiz.length+' · 정답 '+score+'개';
+ $('quizProgress').style.width=(qi/quiz.length*100)+'%';
+ $('qcategory').textContent='성경 전체 · '+(qi<4?'구약':qi<8?'신약':'성경 인물과 사건');
  $('qtext').textContent=q.q;
- $('choices').innerHTML=q.a.map((a,i)=>'<button class="choice" onclick="answer('+i+')">'+['A','B','C'][i]+'. '+a+'</button>').join('');
- $('feedback').innerHTML='';$('next').style.display='none';$('next').textContent=qi===quiz.length-1?'결과 보기':'다음 문제';
+ $('choices').innerHTML=q.a.map((a,i)=>'<button class="choice" onclick="answer('+i+')">'+['A','B','C','D'][i]+'. '+esc(a)+'</button>').join('');
+ $('feedback').innerHTML='';$('next').style.display='none';$('next').textContent='다음 문제 풀기!';
 }
 function answer(i){
  if(answered)return;answered=true;let q=quiz[qi],ok=i===q.c;if(ok)score++;
  $('choices').querySelectorAll('.choice').forEach((b,n)=>{b.disabled=true;if(n===q.c)b.classList.add('correct');else if(n===i)b.classList.add('incorrect')});
- $('feedback').innerHTML='<div class="feedback">'+(ok?'정답이에요! ✨':'아쉬워요. 정답은 '+q.a[q.c]+'이에요.')+'<br>'+q.e+'</div>';
- $('next').style.display='block';
+ $('feedback').innerHTML='<div class="feedback">'+(ok?'정답이에요! ✨':'다시 말씀을 살펴봐요. 정답은 '+esc(q.a[q.c])+'이에요.')+'<br>'+esc(q.e)+'</div>';
+ $('quizProgress').style.width=((qi+1)/quiz.length*100*1)+'%';
+ $('next').style.display='block';$('next').textContent=qi===quiz.length-1?'결과 확인하기':'다음 문제 풀기!';
 }
 function nextQuestion(){
- if(qi===quiz.length-1){$('qcount').textContent='QUIZ COMPLETE · '+score+' / '+quiz.length+'점';$('qtext').textContent=score===quiz.length?'완벽해요! 말씀 박사네요!':'퀴즈를 마쳤어요! 다시 도전해 보세요.';$('choices').innerHTML='';$('feedback').innerHTML='<div class="feedback">총 '+quiz.length+'문제 중 '+score+'문제를 맞혔어요.</div>';$('next').textContent='다시 도전하기';$('next').onclick=restartQuiz;return}
+ if(qi===quiz.length-1){$('qcount').textContent='학습 완료 · '+score+' / '+quiz.length+'점';$('qtext').textContent='오늘도 말씀을 한 걸음 더 배웠어요.';$('choices').innerHTML='';$('feedback').innerHTML='<div class="feedback">총 '+quiz.length+'문제 중 '+score+'문제를 맞혔어요.<br>정답률 '+Math.round(score/quiz.length*100)+'% · 성경 본문을 다시 읽으며 복습해 보세요.</div>';$('next').textContent='다시 도전하기';$('next').onclick=restartQuiz;return}
  qi++;showQ();
 }
-function restartQuiz(){qi=0;score=0;$('next').onclick=nextQuestion;showQ()}
-showQ();
+function restartQuiz(){qi=0;score=0;$('next').onclick=nextQuestion;$('quizIntro').hidden=false;$('quizSession').hidden=true}
+
 </script>
 <style>
 /* MY FAITH — immersive chat drawer */
@@ -539,7 +543,7 @@ showQ();
 #chat.active{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;min-height:0;height:100dvh;padding:0;background:#1c130f}
 #chat>.back,#chat>h2,#chat>.sub,#chat>.card,#chat .chat-toolbar{display:none}
 .gbar{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid #4a3324;flex:0 0 auto}
-.gbar button,.gdrawer button.gmenu{background:none;border:0;color:#f5e2bd;min-width:46px;min-height:46px;font-size:24px}
+.gbar button,.gdrawer button.gmenu{background:none;border:0;color:#f5e2bd;min-width:46px;min-height:46px;font-size:24px}.gbar-left{display:flex;align-items:center;gap:2px}.gbar .ghome{background:#4b321f;border:1px solid #a97948;border-radius:12px;color:#f5d49a;font-size:27px;min-width:42px;min-height:42px}
 .gbar b{font-size:17px}
 #chat .messages{position:relative;flex:1;min-height:0;max-height:none;width:100%;max-width:760px;margin:0 auto;padding:18px 16px;gap:22px;overflow-y:auto}
 #chat .msg{font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:17px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere;flex:none}
@@ -565,7 +569,7 @@ const page=$('chat'),panel=$('chatHistoryPanel');
 if(!page||!panel||page.querySelector('.gbar'))return;
 const bar=document.createElement('div');
 bar.className='gbar';
-bar.innerHTML='<button type="button" aria-label="메뉴">☰</button><b>AI 신앙 도우미</b><button type="button" aria-label="새 채팅">✎</button>';
+bar.innerHTML='<div class="gbar-left"><button type="button" class="ghome" aria-label="홈으로" title="홈으로">⌂</button><button type="button" aria-label="메뉴" title="대화 기록">☰</button></div><b>AI 신앙 도우미</b><button type="button" aria-label="새 채팅">✎</button>';
 page.prepend(bar);
 const drawer=document.createElement('div');
 drawer.className='gdrawer';
@@ -584,7 +588,8 @@ async function fresh(){
  write('chat',history);write('activeChatId',activeChatId);
  $('question').value='';renderChat();
 }
-const [menu,add]=bar.querySelectorAll('button');
+const [homeButton,menu,add]=bar.querySelectorAll('button');
+homeButton.onclick=()=>{close();go('home')};
 menu.onclick=()=>{renderChatHistory();drawer.classList.add('open')};
 add.onclick=()=>{fresh();close()};
 drawer.onclick=e=>{
