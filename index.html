@@ -186,7 +186,7 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 #chat .faith-answer-paragraph:last-child{margin-bottom:0}
 @media(min-width:900px){#chat .faith-illustration.concept-illustration{max-width:760px;padding:16px}#chat .faith-illustration.concept-illustration .faith-illustration-title{font-size:20px}}
 </style></head>
-<body><div id="loginGate" class="login-gate"><div class="login-card"><div class="login-book">✦</div><h1>MY FAITH</h1><p>나만의 신앙생활 서재에 오신 것을 환영합니다.<br>등록된 아이디를 입력해 주세요.</p><input id="loginId" class="field" maxlength="24" autocomplete="username" placeholder="아이디 입력" style="text-align:center"><button class="action" onclick="loginById()">입장하기</button><div id="loginError" class="login-error"></div><p style="font-size:10px;margin-top:12px">등록된 사용자만 이용할 수 있습니다.</p></div></div><main class="shell" id="appShell" style="display:none">
+<body><main class="shell" id="appShell">
 <header class="top"><div class="brand">✦ MY FAITH<small>나의 신앙생활 서재</small></div><button class="stamp" onclick="logout()">DEV MODE</button></header>
 <section id="home" class="page active">
 <div class="hero"><div class="eyebrow">WELCOME TO YOUR FAITH JOURNEY</div><h1>말씀 안에서 쉬어가요</h1><p>오늘의 작은 믿음이 모여<br>나만의 신앙 이야기가 됩니다.</p></div>
@@ -208,7 +208,7 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 </main>
 <nav class="bottom"><button class="nav active" data-page="home" onclick="go('home')"><span class="nav-pixel">◆</span>홈</button><button class="nav" data-page="bible" onclick="go('bible')"><span class="nav-pixel">▤</span>성경</button><button class="nav" data-page="goals" onclick="go('goals')"><span class="nav-pixel">▣</span>목표</button><button class="nav" data-page="journal" onclick="go('journal')"><span class="nav-pixel">✦</span>감사</button><button class="nav" data-page="chat" onclick="go('chat')"><span class="nav-pixel">▤</span>AI</button></nav><div id="toast" class="toast"></div>
 <script>
-let currentUser=sessionStorage.getItem('mf_user')||'',sessionToken=sessionStorage.getItem('mf_token')||'';const $=id=>document.getElementById(id),read=(k,d)=>{try{return JSON.parse(localStorage.getItem('mf_'+(currentUser||'guest')+'_'+k))??d}catch{return d}},write=(k,v)=>localStorage.setItem('mf_'+(currentUser||'guest')+'_'+k,JSON.stringify(v));
+let currentUser=sessionStorage.getItem('mf_user')||localStorage.getItem('mf_client_id')||('anon_'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('')),sessionToken=sessionStorage.getItem('mf_token')||'';localStorage.setItem('mf_client_id',currentUser.startsWith('anon_')?currentUser:localStorage.getItem('mf_client_id')||('anon_'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('')));const clientId=localStorage.getItem('mf_client_id');const $=id=>document.getElementById(id),read=(k,d)=>{try{return JSON.parse(localStorage.getItem('mf_'+(currentUser||'guest')+'_'+k))??d}catch{return d}},write=(k,v)=>localStorage.setItem('mf_'+(currentUser||'guest')+'_'+k,JSON.stringify(v));
 
 const dailyVerses=[
  {text:'여호와는 나의 목자시니 내게 부족함이 없으리로다.',ref:'시편 23:1'},
@@ -254,9 +254,7 @@ function rotateDailyVerse(){
 
 function go(id){if(id==='home')rotateDailyVerse();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='goals')renderGoals();if(id==='journal'){setJournalDate();loadJournalList()}if(id==='bible'&&!books.length)loadBooks();window.scrollTo(0,0)}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
-async function api(url,opts={}){if(!sessionToken)throw Error('먼저 로그인해 주세요.');const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),Authorization:'Bearer '+sessionToken}});if(r.status===401){logout();const e=Error('로그인이 만료됐어요. 다시 로그인해 주세요.');e.status=401;throw e}const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error(data.error||'요청을 처리하지 못했어요.');e.status=r.status;e.code=data.code||'';throw e}return data}
-async function loginById(){const userId=$('loginId').value.trim().toLowerCase();$('loginError').textContent='로그인 확인 중...';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'로그인할 수 없습니다.');currentUser=d.userId;sessionToken=d.token;sessionStorage.setItem('mf_user',currentUser);sessionStorage.setItem('mf_token',sessionToken);$('loginGate').style.display='none';$('appShell').style.display='block';goals=read('goals',[]);history=read('chat',[]);activeChatId=read('activeChatId',null);renderGoals();renderChat();loadChatConversations();go('home')}catch(e){$('loginError').textContent=e.message}}
-function logout(){sessionToken='';currentUser='';sessionStorage.removeItem('mf_token');sessionStorage.removeItem('mf_user');$('appShell').style.display='none';$('loginGate').style.display='flex';$('loginId').value='';$('loginError').textContent='';}
+async function api(url,opts={}){const headers={...(opts.headers||{}),'X-Client-ID':clientId};if(sessionToken)headers.Authorization='Bearer '+sessionToken;let r=await fetch(url,{...opts,headers});if(r.status===401&&sessionToken){sessionToken='';sessionStorage.removeItem('mf_token');sessionStorage.removeItem('mf_user');currentUser=clientId;r=await fetch(url,{...opts,headers:{...(opts.headers||{}),'X-Client-ID':clientId}})}const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error(data.error||'요청을 처리하지 못했어요.');e.status=r.status;e.code=data.code||'';throw e}return data}
 let goals=[],currentYear=2027;$('goalYear').textContent=currentYear+'년 목표';
 function addGoal(){let v=$('goalInput').value.trim();if(!v)return;goals.push({id:Date.now(),text:v,done:false,year:currentYear});write('goals',goals);$('goalInput').value='';renderGoals()}
 function toggleGoal(id){goals=goals.map(g=>g.id===id?{...g,done:!g.done}:g);write('goals',goals);renderGoals()}
@@ -271,7 +269,7 @@ async function saveJournal(){const date=$('journalDate').value,items=[1,2,3].map
 async function loadJournalList(){try{const d=await api('/api/journal');journalEntries=d.entries||[];fillMonths();renderArchive();await loadSelectedJournal()}catch(e){$('journalArchive').innerHTML='<div class="empty">'+esc(e.message)+'<br>저장소 연결 상태를 확인해 주세요.</div>'}}
 function fillMonths(){let months=[...new Set(journalEntries.map(e=>e.date.slice(0,7)))].sort().reverse();if(!months.length)months=[today().slice(0,7)];const old=$('archiveMonth').value;$('archiveMonth').innerHTML=months.map(m=>'<option value="'+m+'">'+m.replace('-','년 ')+'월</option>').join('');if(months.includes(old))$('archiveMonth').value=old}
 function renderArchive(){const m=$('archiveMonth').value,entries=journalEntries.filter(e=>e.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));$('journalArchive').innerHTML=entries.length?entries.map((e,i)=>'<article class="entry"><time>'+e.date+'</time>'+e.items.map((t,j)=>'<p>'+(j+1)+'. '+esc(t)+'</p>').join('')+(e.photoPath?'<img data-photo-path="'+esc(e.photoPath)+'" alt="감사일기 사진">':'')+'</article>').join(''):'<div class="empty">이 달에는 아직 기록이 없어요.</div>';hydrateJournalPhotos()}
-async function fetchJournalPhoto(path){const r=await fetch('/api/journal?image='+encodeURIComponent(path),{headers:{Authorization:'Bearer '+sessionToken}});if(!r.ok)throw Error('사진을 불러오지 못했어요.');return URL.createObjectURL(await r.blob())}
+async function fetchJournalPhoto(path){const r=await fetch('/api/journal?image='+encodeURIComponent(path),{headers:{'X-Client-ID':clientId,...(sessionToken?{Authorization:'Bearer '+sessionToken}:{})}});if(!r.ok)throw Error('사진을 불러오지 못했어요.');return URL.createObjectURL(await r.blob())}
 async function hydrateJournalPhotos(){document.querySelectorAll('#journalArchive img[data-photo-path]').forEach(async img=>{try{img.src=await fetchJournalPhoto(img.dataset.photoPath)}catch{img.alt='사진을 불러오지 못했어요.'}})}
 async function loadSelectedJournal(){const e=journalEntries.find(x=>x.date===$('journalDate').value);[1,2,3].forEach((n,i)=>{const el=$('thanks'+n);if(el)el.value=e?.items?.[i]||''});selectedPhoto=null;$('journalPhoto').value='';$('photoPreview').style.display='none';if(e?.photoPath){try{$('photoPreview').src=await fetchJournalPhoto(e.photoPath);$('photoPreview').style.display='block'}catch(err){$('journalStatus').textContent=err.message}}}
 let books=[],activeBook='GEN',activeChapter=1,chapterData=null;
@@ -308,7 +306,7 @@ let history=[],chatBusy=false,imageGenerating=false,chatError='',lastFailedQuest
 const faithImageObjectUrls=new Map();
 async function hydrateFaithImages(){
  const nodes=Array.from(document.querySelectorAll('img[data-faith-image-path]'));
- for(const node of nodes){const path=node.getAttribute('data-faith-image-path');if(!path)continue;if(faithImageObjectUrls.has(path)){node.src=faithImageObjectUrls.get(path);continue;}if(node.dataset.loading==='1')continue;node.dataset.loading='1';try{const response=await fetch('/api/illustration?path='+encodeURIComponent(path),{headers:{Authorization:'Bearer '+sessionToken}});if(!response.ok)throw Error('이미지를 불러오지 못했어요.');const blob=await response.blob();const url=URL.createObjectURL(blob);faithImageObjectUrls.set(path,url);if(node.isConnected)node.src=url;}catch(error){if(node.isConnected)node.alt='이미지를 불러오지 못했어요.';}}
+ for(const node of nodes){const path=node.getAttribute('data-faith-image-path');if(!path)continue;if(faithImageObjectUrls.has(path)){node.src=faithImageObjectUrls.get(path);continue;}if(node.dataset.loading==='1')continue;node.dataset.loading='1';try{const response=await fetch('/api/illustration?path='+encodeURIComponent(path),{headers:{'X-Client-ID':clientId,...(sessionToken?{Authorization:'Bearer '+sessionToken}:{})}});if(!response.ok)throw Error('이미지를 불러오지 못했어요.');const blob=await response.blob();const url=URL.createObjectURL(blob);faithImageObjectUrls.set(path,url);if(node.isConnected)node.src=url;}catch(error){if(node.isConnected)node.alt='이미지를 불러오지 못했어요.';}}
 }
 function chatTitle(messages){
  const first=(messages||[]).find(m=>m.role==='user'&&m.content);
@@ -487,17 +485,9 @@ async function askPastor(retry=false){
  }
 }
 $('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askPastor()}});renderChat();
-$('loginGate').style.display='none';$('appShell').style.display='block';
 async function bootFaithApp(){
- try{
-  currentUser=localStorage.getItem('mf_dev_user')||'dev_'+Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>x.toString(16).padStart(2,'0')).join('');
-  localStorage.setItem('mf_dev_user',currentUser);
-  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser})});
-  const d=await r.json();if(!r.ok)throw Error(d.error||'개발 모드 연결에 실패했어요.');
-  sessionToken=d.token;sessionStorage.setItem('mf_user',currentUser);sessionStorage.setItem('mf_token',sessionToken);
-  goals=read('goals',[]);history=read('chat',[]);activeChatId=read('activeChatId',null);
-  renderGoals();renderChat();loadChatConversations();
- }catch(e){$('appShell').style.display='none';$('loginGate').style.display='flex';$('loginGate').innerHTML='<div class="login-card"><h1>MY FAITH</h1><p>'+esc(e.message)+'</p><button class="action" onclick="location.reload()">다시 연결</button></div>'}
+ goals=read('goals',[]);history=read('chat',[]);activeChatId=read('activeChatId',null);
+ renderGoals();renderChat();loadChatConversations();
 }
 bootFaithApp();
 const quiz=[
