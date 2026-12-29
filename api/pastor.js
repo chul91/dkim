@@ -106,11 +106,11 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
       console.warn("Primary Gemini model unavailable or timed out; trying fallback", {
         model, status: result.response?.status, timedOut: result.timedOut
       });
-      result = await requestModel("gemini-3.5-flash-lite");
+      result = await requestModel("gemini-3.5-flash");
     }
     if (result.timedOut) {
       return res.status(504).json({
-        error: "AI 응답이 10초 안에 도착하지 않아 연결을 종료했어요. 잠시 후 다시 시도해 주세요.",
+        error: "AI 응답이 제한 시간 안에 도착하지 않았어요. 잠시 후 다시 시도해 주세요.",
         code: "GEMINI_TIMEOUT"
       });
     }
