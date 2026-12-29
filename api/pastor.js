@@ -84,9 +84,10 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
         }
       }
     };
-    const requestModel = async (modelName) => {
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const requestModel = async (modelName, timeoutMs = 9000) => {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 18000);
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const response = await fetch(
           "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
@@ -96,21 +97,31 @@ concept_grid는 서로 독립적인 핵심 항목이 3개 이상인 목록을 �
         return { response, data, modelName, timedOut: false };
       } catch (error) {
         if (error?.name === "AbortError") return { response: null, data: {}, modelName, timedOut: true };
-        throw error;
+        return { response: null, data: { error: { message: String(error?.message || error) } }, modelName, timedOut: true };
       } finally { clearTimeout(timeout); }
     };
 
-    let result = await requestModel(model);
-    const shouldFallback = [404, 503, 504].includes(result.response?.status);
-    if (shouldFallback && model !== "gemini-3.5-flash-lite") {
-      console.warn("Primary Gemini model unavailable or timed out; trying fallback", {
+    // 3.8 Flash may return 503 during demand spikes. Fall back to 3.5 Flash,
+    // then retry only transient failures with bounded exponential backoff.
+    let result = await requestModel(model, 9000);
+    const transient = r => r.timedOut || [408, 429, 500, 502, 503, 504].includes(r.response?.status);
+    if (transient(result) && model !== "gemini-3.5-flash") {
+      console.warn("Primary Gemini model unavailable; switching to fallback", {
         model, status: result.response?.status, timedOut: result.timedOut
       });
-      result = await requestModel("gemini-3.5-flash");
+      await sleep(700);
+      result = await requestModel("gemini-3.5-flash", 9000);
+    }
+    for (let attempt = 0; transient(result) && attempt < 1; attempt++) {
+      console.warn("Retrying transient Gemini failure", {
+        model: result.modelName, status: result.response?.status, timedOut: result.timedOut, attempt: attempt + 1
+      });
+      await sleep(1400);
+      result = await requestModel(result.modelName, 9000);
     }
     if (result.timedOut) {
       return res.status(504).json({
-        error: "AI 응답이 제한 시간 안에 도착하지 않았어요. 잠시 후 다시 시도해 주세요.",
+        error: "AI 서버 응답이 지연되고 있어요. 잠시 후 다시 시도해 주세요.",
         code: "GEMINI_TIMEOUT"
       });
     }
