@@ -90,7 +90,7 @@ export default async function handler(req, res) {
       {
         method: "POST",
         headers: { Authorization: "Bearer " + apiToken, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, steps: 4 })
+        body: JSON.stringify({ prompt, steps: 4, width: 1024, height: 768 })
       }
     );
     const data = await response.json().catch(() => ({}));
