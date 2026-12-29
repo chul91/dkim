@@ -30,21 +30,18 @@ async function writeJson(path, value) {
   });
 }
 function buildPrompt(data) {
-  const title = String(data?.title || "").slice(0, 80);
-  const scene = String(data?.scene || data?.caption || title).slice(0, 650);
+  const imagePrompt = String(data?.imagePrompt || data?.scene || data?.caption || data?.title || "").slice(0, 1800);
   const items = Array.isArray(data?.items) ? data.items.slice(0, 9) : [];
-  const style = "Create one cohesive, clear, warm, hand-drawn full-color storybook illustration for a Korean Christian learning website. Simple recognizable Paint-like drawing, complete scenes, expressive full-body people, clear actions and meaningful objects, balanced composition, soft natural colors, clean background. No words, no letters, no captions, no watermark, no logos.";
+  const fixedStyle = "Create a single polished hand-drawn 2D storybook illustration. Consistent visual identity: warm gouache and watercolor on lightly textured paper, clean dark-brown outlines, natural expressive faces, rounded simple shapes, warm earthy palette, gentle cinematic daylight, carefully composed foreground and background, complete anatomically coherent figures and clearly readable actions. Keep this exact art style for every generated image. Absolutely no pixel art, no 3D, no photorealism, no anime, no collage, no infographic layout unless explicitly requested. Do not draw any text, letters, Korean characters, English words, numbers, captions, labels, signs, speech bubbles, logos or watermark.";
   if (data?.layout === "concept_grid" && items.length) {
     const details = items.map((item, i) =>
       (i + 1) + ". " + String(item?.label || "concept").slice(0, 24) + ": " +
-      String(item?.description || "").slice(0, 145)
+      String(item?.description || "").slice(0, 180)
     ).join("\n");
-    const grid = items.length >= 8
-      ? "Arrange exactly nine distinct, complete mini-scenes in a clean 3 by 3 grid. Each cell must show its own unique action and objects matching its description. Keep all nine cells visible, do not omit or merge any."
-      : "Arrange exactly " + items.length + " distinct, complete mini-scenes in a balanced grid. Each cell must show its own unique action and objects matching its description.";
-    return (style + " " + grid + " Theme: " + title + ".\n" + details).slice(0, 2040);
+    const grid = "Create exactly " + items.length + " distinct complete illustrated scenes in a balanced grid. Every cell must show its own unique action and recognizable objects matching its description. Keep all cells fully visible, do not omit, merge, duplicate or replace any scene. No words or labels inside the artwork.";
+    return (fixedStyle + " " + grid + " Overall visual brief: " + imagePrompt + "\nScene details:\n" + details).slice(0, 3800);
   }
-  return (style + " Show this exact central idea as a single scene: " + scene).slice(0, 2040);
+  return (fixedStyle + " Depict this exact biblical or educational scene, not a generic group of people: " + imagePrompt + " Show the named people, historical clothing, correct setting, specific action and meaningful objects described. Choose a clear moment that makes the event immediately recognizable.").slice(0, 3800);
 }
 
 export default async function handler(req, res) {
