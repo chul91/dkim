@@ -631,7 +631,7 @@ quizFacts.forEach((f,n)=>{
  const explanation=ref+' — '+topic+'에 관한 내용이에요. 본문을 직접 읽으며 문맥까지 확인해 보세요.';
  const variants=[
  ['객관식',topic+'은(는) 무엇인가요?',choices],
- ['OX',topic+'의 정답은 '+answer+'입니다. 맞으면 O를 고르세요.', ['O','X']],
+ ['OX',n%2===0?topic+'의 정답은 '+answer+'입니다. 맞으면 O, 틀리면 X를 고르세요.':topic+'의 정답은 '+w1+'입니다. 맞으면 O, 틀리면 X를 고르세요.', ['O','X']],
  ['빈칸',topic+' : ____ 에 들어갈 말을 고르세요.',choices],
  ['인물·장소',topic+'에 해당하는 이름 또는 장소는?',choices.slice().reverse()],
  ['말씀 이해',ref+'의 핵심 내용으로 알맞은 것은?',choices],
@@ -665,7 +665,7 @@ finalQuizFacts.forEach(f=>{
  const explanation=ref+' — '+topic+'에 관한 내용이에요. 본문을 직접 읽으며 문맥까지 확인해 보세요.';
  const variants=[
  ['객관식',topic+'은(는) 무엇인가요?',choices,0],
- ['OX',topic+'의 정답은 '+answer+'입니다. 맞으면 O를 고르세요.',['O','X'],0],
+ ['OX',topic+'의 정답은 '+(finalQuizFacts.indexOf(f)%2===0?answer:w1)+'입니다. 맞으면 O, 틀리면 X를 고르세요.',['O','X'],finalQuizFacts.indexOf(f)%2===0?0:1],
  ['빈칸',topic+' : ____ 에 들어갈 말을 고르세요.',choices,0],
  ['인물·장소',topic+'에 해당하는 이름 또는 장소는?',choices.slice().reverse(),3],
  ['말씀 이해',ref+'의 핵심 내용으로 알맞은 것은?',choices,0],
@@ -686,7 +686,7 @@ function showQ(){
  $('quizProgress').style.width=(qi/quiz.length*100)+'%';
  $('qcategory').textContent=(q.category||'성경 전체')+' · '+(q.level||'기초')+' · '+(q.type||'객관식');
  $('qtext').textContent=q.q;
- $('choices').innerHTML=q.a.map((a,i)=>'<button class="choice" onclick="answer('+i+')">'+['A','B','C','D'][i]+'. '+esc(a)+'</button>').join('');
+ $('choices').innerHTML=q.a.map((a,i)=>'<button class="choice" onclick="answer('+i+')">'+(q.type==='OX'?esc(a):['A','B','C','D'][i]+'. '+esc(a))+'</button>').join('');
  $('feedback').innerHTML='';$('next').style.display='none';$('next').textContent='다음 문제 풀기!';
 }
 function answer(i){
