@@ -185,19 +185,47 @@ body{background-color:#160d0a;background-image:linear-gradient(180deg,#160d0a35,
 #chat .faith-answer-paragraph{margin:0 0 13px;line-height:1.78}
 #chat .faith-answer-paragraph:last-child{margin-bottom:0}
 @media(min-width:900px){#chat .faith-illustration.concept-illustration{max-width:760px;padding:16px}#chat .faith-illustration.concept-illustration .faith-illustration-title{font-size:20px}}
+
+/* Approved user-provided home artwork: render the uploaded image unchanged. */
+body:has(#home.active){background:#160d0a!important}
+body:has(#home.active) .shell{width:100%;max-width:520px;min-height:100dvh;padding:0!important;margin:0 auto;border:0!important;background:#160d0a!important;box-shadow:none!important}
+body:has(#home.active) .top,body:has(#home.active) .bottom{display:none!important}
+#home.home-page{padding:0!important;margin:0!important}
+.home-artboard{position:relative;width:100%;max-width:520px;margin:0 auto;line-height:0;overflow:hidden}
+.home-art-image{display:block;width:100%;height:auto;margin:0;object-fit:contain}
+.home-hotspot{position:absolute;display:block;margin:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;z-index:2;line-height:normal;touch-action:manipulation}
+.home-hotspot:focus-visible{outline:3px dashed #ffe0a7;outline-offset:-3px;background:#ffe0a71a}
+.home-hotspot-menu{left:79%;top:1.5%;width:16%;height:5%}
+.home-hotspot-book{left:23%;top:36%;width:54%;height:18%}
+.home-hotspot-ai{left:7%;top:56.5%;width:86%;height:7.5%}
+.home-hotspot-bible{left:7%;top:64.2%;width:86%;height:7.5%}
+.home-hotspot-journal{left:7%;top:71.9%;width:86%;height:7.5%}
+.home-hotspot-goals{left:7%;top:79.6%;width:86%;height:7.5%}
+.home-hotspot-quiz{left:7%;top:87.3%;width:86%;height:7.5%}
+.home-hotspot-nav-home{left:2%;top:95.2%;width:22%;height:4.8%}
+.home-hotspot-nav-bible{left:25%;top:95.2%;width:22%;height:4.8%}
+.home-hotspot-nav-record{left:49%;top:95.2%;width:22%;height:4.8%}
+.home-hotspot-nav-my{left:73%;top:95.2%;width:25%;height:4.8%}
+@media(min-width:521px){body:has(#home.active) .shell{max-width:520px}}
 </style></head>
 <body><main class="shell" id="appShell">
 <header class="top"><div class="brand"><span class="brand-emblem">✝</span><span>MY FAITH</span><small>나의 신앙생활 서재</small></div><button class="stamp menu-stamp" type="button" onclick="go('my')" aria-label="나의 공간 열기">☰</button></header>
 <section id="home" class="page active home-page">
-<div class="home-hero"><div class="hero-copy"><div class="eyebrow">✦ MY FAITH LIBRARY ✦</div><h1>말씀 안에서 쉬어가요</h1><div class="hero-cross">✝</div><p>오늘의 작은 믿음이 모여<br>나만의 신앙 이야기가 됩니다.</p></div><button class="book-hotspot" type="button" onclick="go('bible')" aria-label="배경의 성경책을 눌러 성경 읽기"></button><div class="book-hint">배경의 성경책을 눌러 말씀을 읽어보세요</div></div>
-<div class="home-section-heading"><span>✝</span><b>나의 신앙생활</b><span>✝</span></div><div class="home-menu">
-<button class="home-menu-item" onclick="go('chat')"><span class="home-menu-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 12h43v34H30L17 56v-10H9Z" fill="#ead6b2" stroke="#392419" stroke-width="5"/><circle cx="23" cy="29" r="3" fill="#392419"/><circle cx="38" cy="29" r="3" fill="#392419"/><path d="M25 38q7 7 14 0" fill="none" stroke="#392419" stroke-width="3"/><path d="M42 4h17v17H42z" fill="#9fc4df" stroke="#392419" stroke-width="4"/></svg></span><span class="home-menu-copy"><b>AI 신앙 도우미</b><small>말씀과 신앙에 대한 질문을 나눠요.</small></span><span class="home-menu-arrow">›</span></button>
-<button class="home-menu-item" onclick="go('bible')"><span class="home-menu-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 7h43v50H10z" fill="#6b3b25" stroke="#29170f" stroke-width="5"/><path d="M16 13h31v38H16z" fill="#b88750" stroke="#e5bf7c" stroke-width="3"/><path d="M31 19v25M21 31h21" stroke="#f5d28c" stroke-width="5"/></svg></span><span class="home-menu-copy"><b>성경 읽기</b><small>원하는 성경의 책과 장을 선택해 읽어보세요.</small></span><span class="home-menu-arrow">›</span></button>
-<button class="home-menu-item" onclick="go('journal')"><span class="home-menu-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 10h43v46H9z" fill="#d7bd91" stroke="#392419" stroke-width="5"/><path d="M17 19h26M17 27h26M17 35h20M17 43h23" stroke="#8a6949" stroke-width="3"/><path d="M39 7l12-4 8 8-23 30-11 4 4-12z" fill="#c68b53" stroke="#392419" stroke-width="4"/></svg></span><span class="home-menu-copy"><b>감사일기</b><small>하루 세 가지 감사와 사진 한 장.</small></span><span class="home-menu-arrow">›</span></button>
-<button class="home-menu-item" onclick="go('goals')"><span class="home-menu-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 9h40v48H12z" fill="#b75b4b" stroke="#392419" stroke-width="5"/><path d="M17 16h30v35H17z" fill="#ead5b0" stroke="#392419" stroke-width="3"/><path d="M22 5v12M42 5v12" stroke="#c8a36e" stroke-width="5"/><text x="32" y="39" text-anchor="middle" font-size="17" font-weight="bold" fill="#392419">2027</text></svg></span><span class="home-menu-copy"><b>2027 버킷리스트</b><small>2027년에 이루고 싶은 목표를 기록해요.</small></span><span class="home-menu-arrow">›</span></button>
-<button class="home-menu-item" onclick="go('quiz')"><span class="home-menu-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8h44v48H10z" fill="#b88b5a" stroke="#392419" stroke-width="5"/><path d="M17 15h30v34H17z" fill="#e8d4ad"/><text x="32" y="42" text-anchor="middle" font-size="34" font-weight="bold" fill="#51331f">?</text></svg></span><span class="home-menu-copy"><b>성경 퀴즈</b><small>성경 이야기를 재미있게 배워요.</small></span><span class="home-menu-arrow">›</span></button></div>
-<div class="daily-word-panel"><span class="daily-cross">✝</span><div><b>오늘의 말씀</b><p id="dailyVerse">“주의 말씀은 내 발에 등이요 내 길에 빛이니이다.”<small>시편 119:105</small></p></div><span class="daily-dove"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M5 29q13-8 22-3 7-8 17-19 3 14-4 23 10 1 18 10-15 5-27-2-12 9-26-9Z" fill="#e8d2a6" stroke="#8a603b" stroke-width="3"/><path d="M27 25Q17 12 9 9q2 16 18 22" fill="#f4dfb7" stroke="#8a603b" stroke-width="2"/><circle cx="44" cy="22" r="1.8" fill="#392419"/></svg></span></div>
-<div class="home-section-heading record-heading"><span>✦</span><b>나의 신앙 기록</b><span>✦</span></div><div class="home-records"><button class="home-record-card" onclick="go('journal')"><span class="record-symbol">♨</span><span><b>감사일기 연속일</b><small>기록을 시작해 보세요</small></span><span class="record-chevron">›</span></button><button class="home-record-card" onclick="go('bible')"><span class="record-symbol bible-symbol">▤</span><span><b>마지막으로 읽은 말씀</b><small>최근 읽은 성경 구절을<br>여기에서 확인해요</small></span><span class="record-chevron">›</span></button></div><div class="tiny">A LITTLE FAITH, EVERY DAY · MY FAITH</div></section>
+<div class="home-artboard">
+<img class="home-art-image" src="/assets/5B0F8C95-D8D6-4963-9562-5C294B8DE299.png" alt="MY FAITH 픽셀아트 홈 화면">
+<button class="home-hotspot home-hotspot-menu" onclick="go('my')" aria-label="나의 공간"></button>
+<button class="home-hotspot home-hotspot-book" onclick="go('bible')" aria-label="성경 읽기"></button>
+<button class="home-hotspot home-hotspot-ai" onclick="go('chat')" aria-label="AI 신앙 도우미"></button>
+<button class="home-hotspot home-hotspot-bible" onclick="go('bible')" aria-label="성경 읽기 메뉴"></button>
+<button class="home-hotspot home-hotspot-journal" onclick="go('journal')" aria-label="감사일기"></button>
+<button class="home-hotspot home-hotspot-goals" onclick="go('goals')" aria-label="2027 버킷리스트"></button>
+<button class="home-hotspot home-hotspot-quiz" onclick="go('quiz')" aria-label="성경 퀴즈"></button>
+<button class="home-hotspot home-hotspot-nav-home" onclick="go('home')" aria-label="홈"></button>
+<button class="home-hotspot home-hotspot-nav-bible" onclick="go('bible')" aria-label="성경"></button>
+<button class="home-hotspot home-hotspot-nav-record" onclick="go('journal')" aria-label="기록"></button>
+<button class="home-hotspot home-hotspot-nav-my" onclick="go('my')" aria-label="MY"></button>
+</div>
+</section>
 <section id="bible" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>성경 읽기</h2><p class="sub">읽고 싶은 성경의 책과 장을 선택해 보세요.</p><div class="card"><div class="book-controls"><select id="bookSelect" class="field" onchange="loadChapter(1)"><option>성경 목록 불러오는 중...</option></select><select id="chapterSelect" class="field" onchange="loadChapter(Number(this.value))"><option value="1">1장</option></select></div><div class="row" style="margin-top:9px"><button class="action secondary" onclick="moveChapter(-1)">← 이전 장</button><button class="action secondary" onclick="moveChapter(1)">다음 장 →</button></div><p class="hint" id="bibleStatus" style="margin-bottom:0">성경 본문을 준비하고 있어요.</p></div><div id="verses" class="verse-list"></div><div id="selectedVerse" class="card hint" style="display:none"></div><p class="hint">본문: Korean Daily Version (KDV) — DailyGod. 번역본과 출처를 함께 표시합니다.</p></section>
 <section id="goals" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>2027 버킷리스트</h2><p class="sub"><span class="year-tag" id="goalYear"></span> 2027년에 이루고 싶은 일을 하나씩 적어봐요.</p><div class="card"><div class="row"><input id="goalInput" class="field" placeholder="예: 성경 일독하기"><button class="action" style="flex:0 0 72px" onclick="addGoal()">추가</button></div><div class="progress"><i id="goalProgress"></i></div><div id="goalProgressText" class="hint">목표를 기록해 보세요.</div></div><div id="goalsList"></div></section>
 <section id="journal" class="page"><button class="back" onclick="go('home')">← 서재로</button><h2>감사일기</h2><p class="sub">하루에 감사한 세 가지를 기록해요. 작은 순간도 소중한 추억이 됩니다.</p><div class="card"><label class="hint" for="journalDate">기록 날짜</label><input id="journalDate" class="field" type="date" style="margin:6px 0 12px"><div id="gratitudeFields"></div><label class="hint" for="journalPhoto">오늘을 기억할 사진 한 장</label><input id="journalPhoto" type="file" accept="image/*" class="field" style="margin-top:6px;padding:9px"><img id="photoPreview" class="photo-preview" style="display:none"><p class="hint">사진은 자동으로 크기를 줄여 비공개 서버에 저장합니다.</p><button class="action" style="width:100%;margin-top:8px" onclick="saveJournal()">오늘의 감사 저장하기</button><div id="journalStatus" class="hint" style="margin-top:9px"></div></div><div class="section-title">MY JOURNAL ARCHIVE</div><div class="row"><select id="archiveMonth" class="field" onchange="renderArchive()"></select><button class="action secondary" onclick="loadJournalList()">기록 새로고침</button></div><div id="journalArchive"></div><p class="hint">월간·연간 감사 요약은 기록이 쌓이면 추가할 수 있도록 날짜별로 정리해 보관합니다.</p></section>
