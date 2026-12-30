@@ -318,7 +318,7 @@ function renderChatHistory(){
  if(!chatConversations.length){panel.innerHTML='<div class="chat-history-empty">아직 저장된 이전 대화가 없어요.</div>';return}
  panel.innerHTML=chatConversations.slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')).map(c=>{
   const date=new Date(c.updatedAt||c.createdAt||Date.now()).toLocaleDateString('ko-KR');
-  return '<div class="chat-history-item"><button class="chat-history-open" type="button" onclick="openConversation(\''+esc(c.id)+'')">'+esc(c.title||chatTitle(c.messages))+'<small>'+date+' · '+(c.messages||[]).length+'개 메시지</small></button><button class="chat-history-delete" type="button" onclick="deleteConversation(\''+esc(c.id)+'')">삭제</button></div>';
+  return '<div class="chat-history-item"><button class="chat-history-open" type="button" onclick="openConversation(\''+esc(c.id)+'\')">'+esc(c.title||chatTitle(c.messages))+'<small>'+date+' · '+(c.messages||[]).length+'개 메시지</small></button><button class="chat-history-delete" type="button" onclick="deleteConversation(\''+esc(c.id)+'\')">삭제</button></div>';
  }).join('');
 }
 function toggleChatHistory(){chatHistoryVisible=!chatHistoryVisible;renderChatHistory()}
